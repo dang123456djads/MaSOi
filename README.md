@@ -30,3 +30,13 @@ Mọi hành động làm trên điện thoại:
 - Vai, phe, mô tả, thứ tự gọi đêm, gợi ý theo số người: `public/roles.js`
 - Ảnh lá bài: `public/cards/<id>.webp`
 - Đổi cổng: `set PORT=8080` trước khi chạy. Nếu QR ra sai địa chỉ IP, chọn lại ở mục *Địa chỉ mạng* trên trang quản trò, hoặc đặt `PUBLIC_URL`.
+
+## Chạy trên web (Render, miễn phí)
+
+1. Đẩy thư mục này lên một repo GitHub.
+2. Vào https://render.com → **New → Blueprint** → chọn repo đó (Render tự đọc `render.yaml`).
+3. Chờ build xong, mở link dạng `https://ma-soi-xxxx.onrender.com` bằng Edge trên máy quản trò.
+   Mã QR sẽ tự trỏ về tên miền này, người chơi dùng 4G hay Wi-Fi nào cũng vào được.
+
+Lưu ý: gói miễn phí sẽ "ngủ" sau ~15 phút không ai truy cập; lần mở đầu tiên mất khoảng 1 phút để thức dậy.
+Server khởi động lại thì các phòng đang có sẽ mất, chỉ cần tạo phòng mới.

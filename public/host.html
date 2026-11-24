@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="vi" translate="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="google" content="notranslate">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ma Sói – Quản trò</title>
+  <link rel="icon" href="/cards/ma-soi.webp">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/host.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img src="/cards/ma-soi.webp" alt="">
+      <div>
+        <h1>Ma Sói</h1>
+        <div class="muted small-text">Bàn quản trò</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span id="phaseBadge" class="phase">Sảnh chờ</span>
+      <button id="newRoomBtn" class="btn small ghost" title="Tạo phòng mới">Tạo phòng mới</button>
+    </div>
+  </header>
+
+  <main class="grid">
+    <!-- Sân khấu: quản trò tự động -->
+    <section id="stage" class="panel stage" hidden>
+      <div class="stage-top">
+        <div>
+          <div id="stagePhase" class="stage-phase"></div>
+          <h2 id="stageTitle"></h2>
+        </div>
+        <div id="stageTimer" class="stage-timer"></div>
+      </div>
+      <ul id="stageLines" class="stage-lines"></ul>
+      <p id="stageNarr" class="stage-narr"></p>
+      <div id="stageProgress" class="stage-progress" hidden></div>
+      <div id="stageVotes" class="stage-votes" hidden></div>
+      <div id="stageSecret" class="stage-secret" hidden></div>
+      <div class="stage-actions">
+        <button id="ttsBtn" class="btn small"></button>
+        <button id="skipBtn" class="btn small">Bỏ qua bước này ⏭</button>
+        <button id="stopBtn" class="btn small danger">Dừng ván</button>
+        <button id="newGameBtn" class="btn primary" hidden>Chơi ván mới</button>
+      </div>
+      <p id="voiceHint" class="muted voice-hint" hidden></p>
+    </section>
+
+    <!-- QR -->
+    <section class="panel qr-panel">
+      <h2>Quét để vào phòng</h2>
+      <button id="qrBox" class="qr-box" title="Phóng to QR">
+        <img id="qrImg" alt="Mã QR vào phòng">
+      </button>
+      <div class="room-code">
+        <span class="muted">Mã phòng</span>
+        <strong id="roomCode">----</strong>
+      </div>
+      <div class="join-url">
+        <a id="joinUrl" target="_blank" rel="noopener"></a>
+        <button id="copyBtn" class="btn small ghost">Sao chép</button>
+      </div>
+      <label class="addr-row" id="addrRow" hidden>
+        <span class="muted">Địa chỉ mạng</span>
+        <select id="addrSelect"></select>
+      </label>
+      <label class="switch">
+        <input type="checkbox" id="lockToggle">
+        <span>Khoá phòng (không nhận thêm người)</span>
+      </label>
+    </section>
+
+    <!-- Người chơi -->
+    <section class="panel players-panel">
+      <div class="panel-head">
+        <h2>Người chơi <span id="playerCount" class="count">0</span></h2>
+        <button id="revealBtn" class="btn small" hidden>
+          <span id="revealLabel">Hiện vai</span>
+        </button>
+      </div>
+      <p id="emptyPlayers" class="muted empty">Chưa có ai. Mời mọi người quét mã QR bằng điện thoại.</p>
+      <ul id="playerList" class="player-list"></ul>
+      <div id="aliveSummary" class="alive-summary" hidden></div>
+    </section>
+
+    <!-- Vai -->
+    <section class="panel roles-panel">
+      <div class="panel-head">
+        <h2>Bộ vai</h2>
+        <button id="suggestBtn" class="btn small">Gợi ý tự động</button>
+      </div>
+      <ul id="roleList" class="role-list"></ul>
+      <div class="assign-bar">
+        <div id="totalInfo" class="total-info"></div>
+        <div class="assign-actions">
+          <button id="resetBtn" class="btn danger" hidden>Về sảnh</button>
+          <button id="assignBtn" class="btn primary">Phân vai</button>
+        </div>
+      </div>
+      <div id="autoPanel" class="auto" hidden>
+        <h3>Quản trò tự động</h3>
+        <div class="auto-grid">
+          <label>Thảo luận
+            <select id="setDiscuss">
+              <option value="60">1 phút</option>
+              <option value="120" selected>2 phút</option>
+              <option value="180">3 phút</option>
+              <option value="300">5 phút</option>
+            </select>
+          </label>
+          <label>Bỏ phiếu
+            <select id="setVote">
+              <option value="30">30 giây</option>
+              <option value="60" selected>1 phút</option>
+              <option value="90">1,5 phút</option>
+            </select>
+          </label>
+          <label>Mỗi vai ban đêm
+            <select id="setNight">
+              <option value="20">20 giây</option>
+              <option value="30" selected>30 giây</option>
+              <option value="45">45 giây</option>
+              <option value="60">1 phút</option>
+            </select>
+          </label>
+        </div>
+        <label class="switch"><input type="checkbox" id="setReveal" checked><span>Lộ vai khi chết</span></label>
+        <button id="startBtn" class="btn primary block">▶ Bắt đầu chơi</button>
+      </div>
+      <div id="nightPanel" class="night" hidden>
+        <h3>Thứ tự gọi ban đêm</h3>
+        <ol id="nightList"></ol>
+      </div>
+    </section>
+  </main>
+
+  <div id="qrOverlay" class="qr-overlay" hidden>
+    <div class="qr-overlay-inner">
+      <img id="qrBig" alt="Mã QR vào phòng">
+      <div class="qr-big-code">Phòng <strong id="roomCodeBig"></strong></div>
+      <div class="muted">Bấm bất kỳ đâu để đóng</div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/roles.js"></script>
+  <script src="/host.js"></script>
+</body>
+</html>

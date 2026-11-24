@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="vi" translate="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="google" content="notranslate">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0e0b14">
+  <title>Ma Sói</title>
+  <link rel="icon" href="/cards/ma-soi.webp">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/play.css">
+</head>
+<body>
+  <div class="conn" id="conn" hidden>Đang kết nối lại…</div>
+
+  <!-- Vào phòng -->
+  <main id="joinView" class="view" hidden>
+    <div class="hero">
+      <img src="/cards/ma-soi.webp" alt="" class="hero-card">
+      <h1>Ma Sói</h1>
+      <p class="muted">Nhập tên để vào làng và bốc vai</p>
+    </div>
+    <form id="joinForm" class="panel join-form" autocomplete="off">
+      <label id="codeField" hidden>
+        <span>Mã phòng</span>
+        <input class="field" id="codeInput" inputmode="numeric" maxlength="4" placeholder="VD: 4821">
+      </label>
+      <label>
+        <span>Tên của bạn</span>
+        <input class="field" id="nameInput" maxlength="20" placeholder="VD: Minh" autofocus>
+      </label>
+      <button class="btn primary block" id="joinBtn" type="submit">Vào làng 🐺</button>
+      <p class="muted room-hint" id="roomHint"></p>
+    </form>
+  </main>
+
+  <!-- Sảnh chờ -->
+  <main id="lobbyView" class="view" hidden>
+    <div class="hello">
+      <div class="muted">Phòng <b id="lobbyCode"></b></div>
+      <h1 id="helloName"></h1>
+    </div>
+    <div class="waiting">
+      <div class="moon"></div>
+      <p>Chờ xíu, quản trò đang chia bài…</p>
+    </div>
+    <section class="panel roster">
+      <h2>Trong phòng <span id="rosterCount" class="muted"></span></h2>
+      <ul id="roster"></ul>
+    </section>
+    <button class="btn ghost small leave" id="leaveBtn1">Rời phòng</button>
+  </main>
+
+  <!-- Nhận vai -->
+  <main id="roleView" class="view" hidden>
+    <div class="role-head">
+      <div class="muted">Ván <b id="roundNo"></b> · <span id="meName"></span></div>
+      <div id="deadBadge" class="dead-badge" hidden>🧂 Bạn đã đi bán muối</div>
+    </div>
+
+    <button id="flip" class="flip" aria-label="Chạm để xem vai">
+      <div class="flip-inner">
+        <div class="face back">
+          <div class="back-art">
+            <div class="back-moon"></div>
+            <div class="back-title">MA SÓI</div>
+            <div class="back-hint">Chạm để xem vai</div>
+          </div>
+        </div>
+        <div class="face front">
+          <img id="roleImg" alt="">
+        </div>
+      </div>
+    </button>
+
+    <section id="roleInfo" class="panel role-info" hidden>
+      <div class="role-title">
+        <h2 id="roleName"></h2>
+        <span id="roleTeam" class="chip"></span>
+      </div>
+      <p id="roleDesc"></p>
+      <div id="extra"></div>
+    </section>
+
+    <p class="muted tip" id="tip">Che màn hình khi xem vai.</p>
+    <button class="btn ghost small leave" id="leaveBtn2">Rời phòng</button>
+  </main>
+
+  <!-- Đang chơi (quản trò tự động) -->
+  <main id="gameView" class="view" hidden>
+    <div class="g-head">
+      <div>
+        <div id="gPhase" class="g-phase"></div>
+        <div id="gMe" class="muted g-me"></div>
+      </div>
+      <div id="gTimer" class="g-timer"></div>
+    </div>
+    <div id="gDead" class="dead-badge" hidden>🧂 Bạn đã đi bán muối</div>
+
+    <section id="gAction" class="panel g-box" hidden></section>
+
+    <section class="panel g-box">
+      <h2 id="gTitle"></h2>
+      <ul id="gLines" class="g-lines"></ul>
+      <div id="gVotes"></div>
+    </section>
+
+    <section id="gSeer" class="panel g-box" hidden></section>
+
+    <section class="panel roster">
+      <h2>Người chơi</h2>
+      <ul id="gRoster"></ul>
+    </section>
+
+    <button id="myCardBtn" class="btn block">🂠 Xem lại vai của tôi</button>
+  </main>
+
+  <div id="cardModal" class="card-modal" hidden>
+    <div class="card-modal-inner">
+      <img id="modalImg" alt="">
+      <div id="modalInfo"></div>
+      <button class="btn block" id="modalClose">Đóng</button>
+    </div>
+  </div>
+
+  <!-- Bị mời ra -->
+  <main id="kickedView" class="view center" hidden>
+    <h1>Bạn đã rời phòng</h1>
+    <p class="muted" id="kickedMsg">Quản trò đã mời bạn ra khỏi phòng.</p>
+    <button class="btn primary" id="rejoinBtn">Vào lại</button>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/roles.js"></script>
+  <script src="/play.js"></script>
+</body>
+</html>

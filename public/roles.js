@@ -4,10 +4,10 @@
   const TEAMS = {
     wolf: { name: 'Phe Ma Sói', color: '#e0524a' },
     village: { name: 'Phe Dân Làng', color: '#6cc07a' },
+    love: { name: 'Phe Cặp Đôi', color: '#ff7eb6' },
   };
 
   // pack: các vai thấy nhau (bầy sói)
-  // pair: các vai thấy nhau (cặp đôi)
   // night: thứ tự gọi dậy ban đêm (null = không gọi)
   // max: số lượng tối đa, step: bước tăng giảm
   const ROLES = [
@@ -47,8 +47,8 @@
       night: null,
     },
     {
-      id: 'cap-doi', name: 'Cặp Đôi', team: 'village', pair: true, max: 2, step: 2,
-      desc: 'Hai bạn là một cặp. Nếu một người bị loại, người còn lại cũng bị loại.',
+      id: 'than-tinh-yeu', name: 'Thần Tình Yêu', team: 'village', max: 1,
+      desc: 'Đêm đầu tiên chọn 2 người ghép thành Cặp Đôi (được chọn cả bản thân). Cặp Đôi giữ vai cũ, biết mặt nhau và chết theo nhau. Nếu ghép 1 Sói với 1 người phe Dân, hai người thành phe riêng: chỉ thắng khi là 2 người sống sót cuối cùng.',
       night: null,
     },
     {
@@ -84,7 +84,7 @@
     add('bao-ve', 5);
     add('phu-thuy', 6);
     add('tho-san', 8);
-    if (n >= 10) c['cap-doi'] = 2;
+    add('than-tinh-yeu', 9);
     add('ke-ngoc', 12);
     add('ke-pha-hoai', 14);
     let used = 0;

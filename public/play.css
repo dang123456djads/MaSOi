@@ -138,6 +138,10 @@ body.day { background: radial-gradient(900px 500px at 50% -10%, rgba(240, 170, 6
 .note { font-size: 13px; color: var(--muted); }
 .result { padding: 12px; border-radius: 12px; text-align: center; font-size: 18px; font-weight: 700; }
 .result.wolf { background: #3a1418; color: #ffb4ae; border: 1px solid #7a2f33; }
+.result.love { background: #3a1630; color: #ffc2e0; border: 1px solid #8a3a6a; font-size: 16px; }
+.opt.love-sel { border-color: #ff7eb6; background: #3a1630; color: #ffc2e0; }
+.love-badge { background: #2e1426; border: 1px solid #8a3a6a; color: #ffc2e0; padding: 10px 14px; border-radius: 14px; font-size: 14px; line-height: 1.45; }
+.love-badge .note { color: #e8a6c8; font-size: 13px; }
 .result.good { background: #15301c; color: #a8e6b2; border: 1px solid #2f6a3c; }
 .packlist { font-size: 14px; display: grid; gap: 4px; padding: 10px 12px; border-radius: 10px; background: #120e19; border: 1px solid var(--line); }
 .sabo { border-top: 1px dashed var(--line); padding-top: 10px; display: grid; gap: 8px; }

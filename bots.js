@@ -50,7 +50,10 @@ function bot(name) {
 
     setTimeout(() => {
       let data;
-      if (pr.type === 'witch') {
+      if (pr.type === 'cupid') {
+        const a = rand(pr.options);
+        data = { pair: [a, rand(pr.options.filter((id) => id !== a))] };
+      } else if (pr.type === 'witch') {
         const r = Math.random();
         if (pr.canHeal && r < 0.5) data = { heal: true };
         else if (pr.canPoison && r > 0.85) data = { poison: rand(pr.options) };

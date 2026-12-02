@@ -271,6 +271,7 @@
     $('stageSecret').hidden = !reveal || g.phase === 'over';
     if (reveal && sc) {
       $('stageSecret').innerHTML = `<div><b>Bí mật (chỉ quản trò)</b></div>
+        ${sc.lovers ? `<div>💘 Cặp Đôi: <b>${esc(sc.lovers.join(' ❤ '))}</b>${sc.loversMixed ? ' (khác phe → phe Cặp Đôi)' : ''}</div>` : ''}
         <div>Sói: ${sc.wolfVotes.length ? esc(sc.wolfVotes.join(', ')) : '—'} ${sc.wolfTarget ? '⇒ cắn <b>' + esc(sc.wolfTarget) + '</b>' : ''}</div>
         <div>Bảo Vệ: ${esc(sc.guard || '—')} · Tiên Tri soi: ${esc(sc.seer || '—')} · Phù Thủy: ${esc(sc.witch || '—')}</div>
         <div>Thuốc còn: ${sc.potions.heal ? 'hồi sinh ' : ''}${sc.potions.poison ? 'độc' : ''}${!sc.potions.heal && !sc.potions.poison ? 'hết' : ''} · Phá Hoại ${sc.sabotageUsed ? 'đã' : 'chưa'} đổi phiếu</div>`;

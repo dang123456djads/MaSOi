@@ -120,11 +120,6 @@ function playerView(room, p) {
       .filter((o) => o !== p && o.role && byId[o.role].pack)
       .map((o) => ({ name: o.name, role: byId[o.role].name, alive: o.alive }));
   }
-  if (role && role.pair) {
-    extra.partner = room.players
-      .filter((o) => o !== p && o.role === p.role)
-      .map((o) => ({ name: o.name, alive: o.alive }));
-  }
   return {
     code: room.code,
     phase: room.phase,
@@ -192,9 +187,6 @@ io.on('connection', (socket) => {
     if (deck.length !== n) {
       return ack && ack({ ok: false, error: `Số vai (${deck.length}) phải bằng số người chơi (${n}).` });
     }
-    const cd = deck.filter((id) => id === 'cap-doi').length;
-    if (cd === 1) return ack && ack({ ok: false, error: 'Cặp Đôi cần đúng 2 người.' });
-
     engine.stop(room);
     shuffle(deck);
     room.players.forEach((p, i) => { p.role = deck[i]; p.alive = true; });

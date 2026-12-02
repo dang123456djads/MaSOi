@@ -13,6 +13,17 @@ const L = {
   ]),
 
   steps: {
+    cupid: {
+      label: 'Thần Tình Yêu', icon: '💘',
+      wake: [
+        'Thần Tình Yêu thức dậy. Chọn hai người để se duyên thành một cặp.',
+        'Thần Tình Yêu dậy đi, tới giờ ghép đôi. Chọn hai người trong làng.',
+      ],
+      sleep: [
+        'Thần Tình Yêu đã bắn tên xong, đi ngủ. Hai người được ghép đôi, mở điện thoại xem người ấy của mình là ai.',
+        'Ghép đôi xong rồi. Thần Tình Yêu nhắm mắt lại. Ai được ghép thì xem điện thoại để biết người ấy nha.',
+      ],
+    },
     wolf: {
       label: 'Team Sói', icon: '🐺',
       wake: [
@@ -107,10 +118,12 @@ const L = {
   hunterNoShot: () => '🎯 Thợ Săn hiền quá, không bắn ai.',
 
   // Kết thúc
-  winTitle: (w) => (w === 'wolf' ? '🐺 Team Sói thắng!' : '🏡 Dân Làng thắng!'),
-  winSay: (w) => (w === 'wolf'
-    ? pick(['Game over! Team Sói ăn sạch cả làng. Phe Ma Sói chiến thắng!'])
-    : pick(['Game over! Cả bầy sói đã đi bán muối. Phe Dân Làng chiến thắng!'])),
+  winTitle: (w) => ({ wolf: '🐺 Team Sói thắng!', village: '🏡 Dân Làng thắng!', love: '💘 Cặp Đôi thắng!' }[w]),
+  winSay: (w) => ({
+    wolf: pick(['Game over! Team Sói ăn sạch cả làng. Phe Ma Sói chiến thắng!']),
+    village: pick(['Game over! Cả bầy sói đã đi bán muối. Phe Dân Làng chiến thắng!']),
+    love: pick(['Game over! Cả làng đi bán muối hết, chỉ còn lại hai người yêu nhau. Cặp Đôi chiến thắng!']),
+  }[w]),
 };
 
 module.exports = L;

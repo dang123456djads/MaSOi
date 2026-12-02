@@ -56,6 +56,7 @@ function createEngine(onChange) {
       potions: { heal: true, poison: true }, sabotageUsed: false, lastGuard: null,
       seerLog: {}, announce: null, narration: '', narrId: 0,
       night: null, votes: {}, sabotage: null, lastVote: null, hunter: null, pendingDied: null, winner: null,
+      lovers: null, // [id, id] do Thần Tình Yêu ghép đêm 1
     };
     startNight(room);
     onChange(room);
@@ -74,6 +75,7 @@ function createEngine(onChange) {
   function nightOrder(room) {
     const roles = room.players.filter((p) => p.role).map((p) => p.role);
     const order = [];
+    if (room.game.day === 1 && roles.includes('than-tinh-yeu')) order.push('cupid');
     if (roles.some((r) => byId[r].pack)) order.push('wolf');
     if (roles.includes('bao-ve')) order.push('guard');
     if (roles.includes('tien-tri')) order.push('seer');
@@ -84,6 +86,7 @@ function createEngine(onChange) {
   // Người (còn sống) đang được gọi ở bước này
   function stepActors(room, step) {
     const g = room.game;
+    if (step === 'cupid') return withRole(room, 'than-tinh-yeu');
     if (step === 'wolf') return pack(room);
     if (step === 'guard') return withRole(room, 'bao-ve');
     if (step === 'seer') return withRole(room, 'tien-tri');
@@ -137,8 +140,31 @@ function createEngine(onChange) {
   function endNightStep(room) {
     const n = room.game.night;
     if (n.step === 'wolf') finalizeWolves(room);
+    if (n.step === 'cupid' && !room.game.lovers) {
+      // Thần Tình Yêu không chọn kịp → máy tự ghép ngẫu nhiên
+      const pool = living(room).map((p) => p.id);
+      if (pool.length >= 2) {
+        const a = pick(pool);
+        room.game.lovers = [a, pick(pool.filter((id) => id !== a))];
+      }
+    }
     nextNightStep(room, pick(NIGHT_STEPS[n.step].sleep));
   }
+
+  // ---------- Cặp Đôi ----------
+  const loverOf = (room, p) => {
+    const l = room.game && room.game.lovers;
+    if (!l || !l.includes(p.id)) return null;
+    return get(room, l[0] === p.id ? l[1] : l[0]) || null;
+  };
+  // Cặp Đôi khác phe (1 Sói + 1 Dân) → thành phe riêng
+  const loversMixed = (room) => {
+    const l = room.game && room.game.lovers;
+    if (!l) return false;
+    const [a, b] = l.map((id) => get(room, id));
+    return !!(a && b && R(a).team !== R(b).team);
+  };
+  const teamOf = (room, p) => (loverOf(room, p) && loversMixed(room) ? 'love' : R(p).team);
 
   // Sói đã thống nhất chưa? (tất cả cùng chọn 1 người, hoặc Trưởng Lão đã chốt khi cả bầy đã chọn)
   function wolvesAgreed(room) {
@@ -203,11 +229,8 @@ function createEngine(onChange) {
       if (!p || !p.role || !p.alive) continue;
       p.alive = false;
       out.push({ p, reason: why });
-      if (R(p).pair) {
-        room.players
-          .filter((o) => o !== p && o.role === p.role && o.alive)
-          .forEach((o) => queue.push({ id: o.id, reason: 'love' }));
-      }
+      const lover = loverOf(room, p);
+      if (lover && lover.alive) queue.push({ id: lover.id, reason: 'love' });
     }
     return out;
   }
@@ -259,7 +282,8 @@ function createEngine(onChange) {
     const wolfSide = a.filter((p) => R(p).team === 'wolf').length;
     const werewolves = a.filter((p) => R(p).pack).length;
     let winner = null;
-    if (werewolves === 0) winner = 'village';
+    if (a.length === 2 && loversMixed(room) && a.every((p) => loverOf(room, p))) winner = 'love';
+    else if (werewolves === 0) winner = 'village';
     else if (wolfSide >= a.length - wolfSide) winner = 'wolf';
     if (!winner) return false;
     g.winner = winner;
@@ -377,11 +401,19 @@ function createEngine(onChange) {
     if (g.phase === 'night') {
       const n = g.night;
       const step = n.step;
-      const mine = (step === 'wolf' && R(p).pack) || (step === 'guard' && p.role === 'bao-ve')
+      const mine = (step === 'cupid' && p.role === 'than-tinh-yeu')
+        || (step === 'wolf' && R(p).pack) || (step === 'guard' && p.role === 'bao-ve')
         || (step === 'seer' && p.role === 'tien-tri') || (step === 'witch' && p.role === 'phu-thuy');
       if (!mine) return 'Chưa tới lượt bạn.';
       if (n.done && step !== 'wolf') return 'Bạn đã chọn rồi.';
-      if (step === 'wolf') {
+      if (step === 'cupid') {
+        const pair = Array.isArray(d.pair) ? d.pair : [];
+        if (pair.length !== 2 || pair[0] === pair[1] || !pair.every((id) => isLiving(room, id))) {
+          return 'Hãy chọn đúng 2 người khác nhau.';
+        }
+        g.lovers = [pair[0], pair[1]];
+        finishStep(room, 3);
+      } else if (step === 'wolf') {
         if (n.done) return 'Cả bầy chốt đơn rồi.';
         if (!isLiving(room, t) || R(get(room, t)).pack) return 'Không thể chọn người này.';
         n.wolfVotes[p.id] = t;
@@ -446,6 +478,14 @@ function createEngine(onChange) {
     const n = g.night;
     if (g.phase === 'night' && n && !n.fake) {
       const step = n.step;
+      if (step === 'cupid' && p.role === 'than-tinh-yeu') {
+        return {
+          type: 'cupid', title: 'Se duyên cho ai đây? 💘',
+          text: 'Chạm chọn 2 người (chọn cả bạn cũng được), rồi bấm Ghép đôi.',
+          options: opts(() => true), done: n.done,
+          pairNames: n.done && g.lovers ? g.lovers.map((id) => nameOf(room, id)) : null,
+        };
+      }
       if (step === 'guard' && p.role === 'bao-ve') {
         return {
           type: 'guard', title: 'Đêm nay bảo kê ai? 🛡️',
@@ -506,9 +546,12 @@ function createEngine(onChange) {
   function playerGame(room, p) {
     const g = room.game;
     if (!g) return null;
+    const lover = loverOf(room, p);
     return {
       phase: g.phase, day: g.day, step: g.step, remain: remain(g),
       announce: g.announce, winner: g.winner,
+      myTeam: teamOf(room, p),
+      lover: lover ? { id: lover.id, name: lover.name, alive: lover.alive, mixed: loversMixed(room) } : null,
       lastVote: g.phase === 'verdict' || g.phase === 'over' ? g.lastVote : null,
       progress: voteProgress(room),
       prompt: promptFor(room, p),
@@ -532,6 +575,8 @@ function createEngine(onChange) {
       hunterName: g.phase === 'hunter' && g.hunter ? nameOf(room, g.hunter.id) : null,
       votes: g.phase === 'vote' ? Object.fromEntries(Object.entries(g.votes).map(([k, v]) => [k, v === 'skip' ? 'Bỏ qua' : nameOf(room, v)])) : null,
       secret: {
+        lovers: g.lovers ? g.lovers.map((id) => nameOf(room, id)) : null,
+        loversMixed: loversMixed(room),
         guard: nameOf(room, n.guard),
         wolfVotes: Object.entries(n.wolfVotes || {}).map(([w, t]) => `${nameOf(room, w)} → ${nameOf(room, t)}`),
         wolfTarget: nameOf(room, n.wolfTarget),

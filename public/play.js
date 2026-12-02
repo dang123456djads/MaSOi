@@ -19,6 +19,7 @@
   let uiStep = null;
   let witchMode = 'main';
   let sabotageChoice = '';
+  let cupidSel = [];
 
   const socket = io();
   if (!session) showJoin();
@@ -86,7 +87,7 @@
     gameEnd = s.game && s.game.remain != null ? Date.now() + s.game.remain : null;
     if (s.game && s.game.step !== uiStep) {
       if (uiStep !== null && s.game.prompt && navigator.vibrate) navigator.vibrate(200);
-      uiStep = s.game.step; witchMode = 'main'; sabotageChoice = '';
+      uiStep = s.game.step; witchMode = 'main'; sabotageChoice = ''; cupidSel = [];
     }
     render();
   });
@@ -205,14 +206,14 @@
           : '<div class="muted">Bạn là con sói duy nhất.</div>'
       }</div>`;
     }
-    if (x.partner) {
-      extra += `<div class="extra-box"><h3>Người ấy của bạn</h3>${
-        x.partner.length
-          ? '<ul>' + x.partner.map((o) => `<li>❤ ${esc(o.name)}${o.alive ? '' : ' <span>☠</span>'}</li>`).join('') + '</ul>'
-          : '<div class="muted">Chưa có cặp.</div>'
-      }</div>`;
-    }
+    const lv = state.game && state.game.lover;
+    if (lv) extra += `<div class="extra-box"><h3>Người ấy của bạn</h3><div>${loveText(lv)}</div></div>`;
     return extra;
+  }
+
+  function loveText(lv) {
+    return `❤ Bạn đang yêu <b>${esc(lv.name)}</b>${lv.alive ? '' : ' ☠'}. Một người chết thì người kia đi theo.`
+      + (lv.mixed ? '<br><span class="note">Hai bạn khác phe → giờ là phe Cặp Đôi: thắng khi chỉ còn 2 bạn sống sót.</span>' : '');
   }
 
   // ---------- Đang chơi ----------
@@ -247,6 +248,12 @@
     }
     let h = `<h3>${esc(pr.title)}</h3>` + (pr.text ? `<p class="note">${esc(pr.text)}</p>` : '');
     switch (pr.type) {
+      case 'cupid':
+        if (pr.done) return h + `<div class="result love">💘 Đã ghép đôi: <b>${esc((pr.pairNames || []).join(' ❤ '))}</b></div>`;
+        return h + '<div class="opts">'
+          + pr.options.map((id) => `<button class="opt${cupidSel.includes(id) ? ' love-sel' : ''}" data-cupid="${id}">${esc(nameById(id))}${id === me.id ? ' (bạn)' : ''}</button>`).join('')
+          + '</div>'
+          + `<button class="btn block primary" data-cupid-go ${cupidSel.length === 2 ? '' : 'disabled'}>💘 Ghép đôi${cupidSel.length === 2 ? `: ${esc(nameById(cupidSel[0]))} ❤ ${esc(nameById(cupidSel[1]))}` : ` (${cupidSel.length}/2)`}</button>`;
       case 'guard':
         if (pr.done) return h + `<p>🛡 Đã bảo kê <b>${esc(nameById(pr.choice))}</b>.</p>`;
         return h + optsHtml(pr, pr.choice);
@@ -306,9 +313,13 @@
       vh = g.lastVote.tally.map((t) => `<div class="vt-row"><span>${esc(t.name)}</span><b>${t.count} vote</b></div>`).join('')
         + `<p class="note">${g.lastVote.list.map((v) => `${esc(v.from)} → ${v.to ? esc(v.to) : 'khum vote'}`).join(' · ')}</p>`;
     }
+    const lv = g.lover;
+    $('gLove').hidden = !lv;
+    if (lv) $('gLove').innerHTML = loveText(lv);
     if (g.phase === 'over') {
-      const won = (g.winner === 'wolf') === (role.team === 'wolf');
-      vh = `<div class="winner">${g.winner === 'wolf' ? '🐺 Team Sói thắng!' : '🏡 Dân Làng thắng!'}</div>
+      const won = g.winner === (g.myTeam || role.team);
+      const title = { wolf: '🐺 Team Sói thắng!', village: '🏡 Dân Làng thắng!', love: '💘 Cặp Đôi thắng!' }[g.winner];
+      vh = `<div class="winner">${title}</div>
         <p class="note" style="text-align:center">${won ? 'Bạn thắng 🎉' : 'Bạn thua rồi 🥲'}</p>` + vh;
     }
     $('gVotes').innerHTML = vh;
@@ -349,7 +360,13 @@
     if (!b || b.disabled) return;
     const pr = state && state.game && state.game.prompt;
     if (!pr) return;
-    if (b.dataset.target) {
+    if (b.dataset.cupid) {
+      const id = b.dataset.cupid;
+      cupidSel = cupidSel.includes(id) ? cupidSel.filter((x) => x !== id) : [...cupidSel, id].slice(-2);
+      render();
+    } else if ('cupidGo' in b.dataset) {
+      if (cupidSel.length === 2 && confirm(`Ghép ${nameById(cupidSel[0])} ❤ ${nameById(cupidSel[1])}?`)) sendAct({ pair: cupidSel });
+    } else if (b.dataset.target) {
       const t = b.dataset.target;
       if ((pr.type === 'guard' || pr.type === 'seer' || pr.type === 'hunter') && t !== 'skip'
         && !confirm(`Chọn ${nameById(t)}?`)) return;

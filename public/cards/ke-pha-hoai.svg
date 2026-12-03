@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 500" width="300" height="500">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a1418"/><stop offset="1" stop-color="#140607"/></linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ef5b4f" stop-opacity=".45"/><stop offset="1" stop-color="#ef5b4f" stop-opacity="0"/></radialGradient>
+    <radialGradient id="orb" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#e9f3ff"/><stop offset=".45" stop-color="#7ab8ff"/><stop offset="1" stop-color="#3b2a8a"/></radialGradient>
+    <radialGradient id="orbDark" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#d9b8ff"/><stop offset=".5" stop-color="#5a2a9a"/><stop offset="1" stop-color="#12061f"/></radialGradient>
+    <linearGradient id="ribbon" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ef5b4f"/><stop offset="1" stop-color="#2a0a0c"/></linearGradient>
+  </defs>
+  <rect x="0" y="0" width="300" height="500" rx="22" fill="#140607"/>
+  <rect x="8" y="8" width="284" height="484" rx="16" fill="url(#bg)" stroke="#ef5b4f" stroke-width="3"/>
+  <rect x="16" y="16" width="268" height="468" rx="11" fill="none" stroke="#ef5b4f" stroke-opacity=".35" stroke-width="1.5"/>
+  <path d="M16 46 Q16 16 46 16" fill="none" stroke="#ef5b4f" stroke-width="3"/><circle cx="25" cy="25" r="3" fill="#ef5b4f"/><path d="M284 46 Q284 16 254 16" fill="none" stroke="#ef5b4f" stroke-width="3"/><circle cx="275" cy="25" r="3" fill="#ef5b4f"/><path d="M16 454 Q16 484 46 484" fill="none" stroke="#ef5b4f" stroke-width="3"/><circle cx="25" cy="475" r="3" fill="#ef5b4f"/><path d="M284 454 Q284 484 254 484" fill="none" stroke="#ef5b4f" stroke-width="3"/><circle cx="275" cy="475" r="3" fill="#ef5b4f"/>
+  <circle cx="74.8" cy="255.3" r="0.8" fill="#fff" opacity="0.58"/><circle cx="165.8" cy="199.3" r="1.1" fill="#fff" opacity="0.27"/><circle cx="91.6" cy="146.7" r="1.0" fill="#fff" opacity="0.55"/><circle cx="175.3" cy="273.2" r="1.4" fill="#fff" opacity="0.23"/><circle cx="126.3" cy="297.1" r="0.8" fill="#fff" opacity="0.45"/><circle cx="26.0" cy="239.0" r="1.4" fill="#fff" opacity="0.40"/><circle cx="216.2" cy="308.0" r="1.4" fill="#fff" opacity="0.27"/><circle cx="123.7" cy="173.6" r="0.8" fill="#fff" opacity="0.38"/><circle cx="239.9" cy="217.3" r="0.6" fill="#fff" opacity="0.38"/><circle cx="174.8" cy="101.8" r="2.0" fill="#fff" opacity="0.63"/><circle cx="43.4" cy="162.0" r="2.1" fill="#fff" opacity="0.70"/><circle cx="192.0" cy="178.2" r="1.9" fill="#fff" opacity="0.69"/><circle cx="216.4" cy="292.5" r="0.9" fill="#fff" opacity="0.52"/><circle cx="218.5" cy="294.8" r="1.6" fill="#fff" opacity="0.58"/><circle cx="131.3" cy="195.5" r="1.8" fill="#fff" opacity="0.69"/><circle cx="76.9" cy="166.0" r="1.8" fill="#fff" opacity="0.49"/><circle cx="117.0" cy="239.3" r="1.1" fill="#fff" opacity="0.44"/><circle cx="211.3" cy="215.1" r="1.2" fill="#fff" opacity="0.56"/><circle cx="218.6" cy="267.7" r="2.0" fill="#fff" opacity="0.36"/><circle cx="110.4" cy="157.2" r="0.7" fill="#fff" opacity="0.51"/><circle cx="64.5" cy="198.6" r="1.7" fill="#fff" opacity="0.52"/><circle cx="172.8" cy="243.5" r="2.2" fill="#fff" opacity="0.56"/>
+  <path d="M30 34 L270 34 L258 52 L270 70 L30 70 L42 52 Z" fill="url(#ribbon)" stroke="#ffd9d3" stroke-opacity=".6" stroke-width="1.5"/>
+  <text x="150" y="61" text-anchor="middle" font-family="'Be Vietnam Pro','Segoe UI',Roboto,Arial,sans-serif" font-weight="800" font-size="25" fill="#fff" letter-spacing=".5">KẺ PHÁ HOẠI</text>
+  <circle cx="150" cy="214" r="128" fill="url(#glow)"/>
+  <g transform="translate(32 96) scale(1.18)">
+    <rect x="40" y="96" width="120" height="84" rx="8" fill="#2a0a0c" stroke="#ef5b4f" stroke-width="5"/>
+    <rect x="70" y="92" width="60" height="10" rx="4" fill="#111"/>
+    <rect x="80" y="54" width="40" height="50" fill="#ffd9d3" stroke="#2a0a0c" stroke-width="3" transform="rotate(-8 100 80)"/>
+    <path d="M90 74 L98 82 L112 64" stroke="#2fa354" stroke-width="5" fill="none" transform="rotate(-8 100 80)"/>
+    <path d="M30 40 Q100 -6 170 40" stroke="#ef5b4f" stroke-width="6" fill="none"/><path d="M170 40 L148 40 L164 22 Z" fill="#ef5b4f"/>
+    <path d="M170 64 Q100 110 30 64" stroke="#ffd9d3" stroke-width="6" fill="none" opacity=".0"/></g>
+  <rect x="86" y="338" width="128" height="26" rx="13" fill="#2a0a0c" stroke="#ef5b4f" stroke-width="1.5"/>
+  <text x="150" y="356" text-anchor="middle" font-family="'Be Vietnam Pro','Segoe UI',Roboto,Arial,sans-serif" font-weight="700" font-size="13" fill="#ef5b4f">Phe Ma Sói</text>
+  <text x="150" y="394" text-anchor="middle" font-family="'Be Vietnam Pro','Segoe UI',Roboto,Arial,sans-serif" font-size="16" fill="#ffd9d3">Một lần mỗi ván: tráo phiếu</text>
+  <text x="150" y="416" text-anchor="middle" font-family="'Be Vietnam Pro','Segoe UI',Roboto,Arial,sans-serif" font-size="16" fill="#ffd9d3">1 người.</text>
+</svg>

@@ -1,5 +1,5 @@
 (() => {
-  const { TEAMS, byId } = window.MaSoi;
+  const { TEAMS, byId, cardUrl } = window.MaSoi;
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const store = {
@@ -20,6 +20,7 @@
   let witchMode = 'main';
   let sabotageChoice = '';
   let cupidSel = [];
+  let shownNotes = 0;
 
   const socket = io();
   if (!session) showJoin();
@@ -176,7 +177,7 @@
     flip.setAttribute('aria-label', revealed ? 'Chạm để úp bài' : 'Chạm để xem vai');
     const img = $('roleImg');
     if (img.dataset.role !== role.id) {
-      img.src = `/cards/${role.id}.webp`;
+      img.src = cardUrl(role.id);
       img.alt = role.name;
       img.dataset.role = role.id;
     }
@@ -206,6 +207,20 @@
           : '<div class="muted">Bạn là con sói duy nhất.</div>'
       }</div>`;
     }
+    if (x.wolves) {
+      extra += `<div class="extra-box"><h3>Bầy sói bạn phục vụ</h3>${
+        x.wolves.length
+          ? '<ul>' + x.wolves.map((o) => `<li>${esc(o.name)} <span>– ${esc(o.role)}${o.alive ? '' : ' ☠'}</span></li>`).join('') + '</ul>'
+          : '<div class="muted">Không có sói nào.</div>'
+      }</div>`;
+    }
+    if (x.masons) {
+      extra += `<div class="extra-box"><h3>Thành viên Hội Kín</h3>${
+        x.masons.length
+          ? '<ul>' + x.masons.map((o) => `<li>🤝 ${esc(o.name)}${o.alive ? '' : ' ☠'}</li>`).join('') + '</ul>'
+          : '<div class="muted">Hội chỉ có mình bạn.</div>'
+      }</div>`;
+    }
     const lv = state.game && state.game.lover;
     if (lv) extra += `<div class="extra-box"><h3>Người ấy của bạn</h3><div>${loveText(lv)}</div></div>`;
     return extra;
@@ -231,7 +246,7 @@
     const lock = pr.done && !pr.canChange;
     return '<div class="opts">'
       + pr.options.map((id) => `<button class="opt${id === selected ? ' ' + cls : ''}" ${attr}="${id}" ${lock ? 'disabled' : ''}>${esc(nameById(id))}</button>`).join('')
-      + (pr.allowSkip ? `<button class="opt opt-skip${selected === 'skip' ? ' sel' : ''}" ${attr}="skip">Khum vote 🙅</button>` : '')
+      + (pr.allowSkip ? `<button class="opt opt-skip${selected === 'skip' ? ' sel' : ''}" ${attr}="skip">${esc(pr.skipText || 'Khum vote 🙅')}</button>` : '')
       + '</div>';
   }
 
@@ -254,9 +269,18 @@
           + pr.options.map((id) => `<button class="opt${cupidSel.includes(id) ? ' love-sel' : ''}" data-cupid="${id}">${esc(nameById(id))}${id === me.id ? ' (bạn)' : ''}</button>`).join('')
           + '</div>'
           + `<button class="btn block primary" data-cupid-go ${cupidSel.length === 2 ? '' : 'disabled'}>💘 Ghép đôi${cupidSel.length === 2 ? `: ${esc(nameById(cupidSel[0]))} ❤ ${esc(nameById(cupidSel[1]))}` : ` (${cupidSel.length}/2)`}</button>`;
-      case 'guard':
-        if (pr.done) return h + `<p>🛡 Đã bảo kê <b>${esc(nameById(pr.choice))}</b>.</p>`;
+      case 'pick':
+        if (pr.cult) h += `<p class="note">🕯️ Giáo phái: ${esc(pr.cult.join(', '))}</p>`;
+        if (pr.done) return h + `<div class="result good">✅ ${esc(pr.doneText || 'Đã chọn')}${pr.choice ? `: <b>${esc(nameById(pr.choice))}</b>` : ''}</div>`;
         return h + optsHtml(pr, pr.choice);
+      case 'sorcerer':
+        if (pr.done && pr.result) {
+          return h + `<div class="result ${pr.result.isSeer ? 'wolf' : 'good'}">${esc(pr.result.name)} ${pr.result.isSeer ? 'CHÍNH LÀ Tiên Tri 🎯' : 'không phải Tiên Tri'}</div>`;
+        }
+        return h + optsHtml(pr, null);
+      case 'ghost':
+        if (pr.done) return h + `<div class="result good">👻 Đã gửi chữ “${esc(pr.letter || '')}”</div>`;
+        return h + `<div class="ghost-row"><input id="ghostIn" class="field" maxlength="1" autocomplete="off" placeholder="A"><button class="btn primary" data-ghost>Gửi 👻</button></div>`;
       case 'seer':
         if (pr.done && pr.result) {
           return h + `<div class="result ${pr.result.isWolf ? 'wolf' : 'good'}">${esc(pr.result.name)} ${pr.result.isWolf ? 'là SÓI thiệt 🚩' : 'là người tốt ✅'}</div>`;
@@ -268,7 +292,7 @@
         return h + optsHtml(pr, pr.choice, 'wolf-sel') + '<p class="note">Đổi ý được cho tới khi cả bầy chốt cùng 1 người.</p>';
       case 'witch':
         if (pr.done) return h + '<p>🧪 Xong rồi, nhắm mắt lại.</p>';
-        h += pr.victim ? `<p>Đêm nay sói cắn <b>${esc(pr.victim)}</b>.</p>` : '<p>Đêm nay sói không cắn ai.</p>';
+        h += pr.victim ? `<p>Đêm nay sói cắn <b>${esc(pr.victim)}</b>${pr.victim2 ? ` và <b>${esc(pr.victim2)}</b> (thuốc chỉ cứu được ${esc(pr.victim)})` : ''}.</p>` : '<p>Đêm nay sói không cắn ai.</p>';
         h += '<p class="note">Mỗi lọ xài 1 lần thôi, mỗi đêm tối đa 1 lọ.</p>';
         if (witchMode === 'poison') {
           return h + '<p><b>Tặng thuốc độc cho ai?</b></p>' + optsHtml(pr, null, 'sel', 'data-poison')
@@ -318,25 +342,43 @@
     if (lv) $('gLove').innerHTML = loveText(lv);
     if (g.phase === 'over') {
       const won = g.winner === (g.myTeam || role.team);
-      const title = { wolf: '🐺 Team Sói thắng!', village: '🏡 Dân Làng thắng!', love: '💘 Cặp Đôi thắng!' }[g.winner];
+      const title = {
+        wolf: '🐺 Team Sói thắng!', village: '🏡 Dân Làng thắng!', love: '💘 Cặp Đôi thắng!',
+        vampire: '🧛 Ma Cà Rồng thắng!', cult: '🕯️ Giáo Phái thắng!', tanner: '🪢 Kẻ Chán Đời thắng!',
+      }[g.winner];
       vh = `<div class="winner">${title}</div>
         <p class="note" style="text-align:center">${won ? 'Bạn thắng 🎉' : 'Bạn thua rồi 🥲'}</p>` + vh;
     }
     $('gVotes').innerHTML = vh;
 
     const act = $('gAction');
-    if (!(document.activeElement && document.activeElement.id === 'saboSel')) {
+    if (!(document.activeElement && ['saboSel', 'ghostIn'].includes(document.activeElement.id))) {
       act.innerHTML = actionHtml(g, me);
     }
     act.className = 'panel g-box' + (g.prompt ? '' : ' idle');
     act.hidden = false;
 
-    const log = g.seerLog;
-    $('gSeer').hidden = !log || !log.length;
-    if (log && log.length) {
-      $('gSeer').innerHTML = '<h3>🔮 Sổ check var</h3>' + log.map((r) =>
-        `<div class="vt-row"><span>Đêm ${r.day}: ${esc(r.name)}</span><b style="color:${r.isWolf ? '#ff8a7a' : '#8fd9a0'}">${r.isWolf ? 'Sói 🚩' : 'Người tốt ✅'}</b></div>`).join('');
+    // Thông tin riêng: tin nhắn bí mật, sổ soi, giáo phái…
+    let info = '';
+    const notes = g.notes || [];
+    if (notes.length) info += notes.map((x) => `<div class="secret-note">${esc(x.text)}</div>`).join('');
+    const row = (l, r, bad) => `<div class="vt-row"><span>${l}</span><b style="color:${bad ? '#ff8a7a' : '#8fd9a0'}">${r}</b></div>`;
+    if (g.seerLog && g.seerLog.length) {
+      info += '<h3>🔮 Sổ check var</h3>' + g.seerLog.map((r) => row(`Đêm ${r.day}: ${esc(r.name)}`, r.isWolf ? 'Sói 🚩' : 'Người tốt ✅', r.isWolf)).join('');
     }
+    if (g.sorcLog && g.sorcLog.length) {
+      info += '<h3>🪄 Sổ săn Tiên Tri</h3>' + g.sorcLog.map((r) => row(`Đêm ${r.day}: ${esc(r.name)}`, r.isSeer ? 'Tiên Tri 🎯' : 'Không phải', !r.isSeer)).join('');
+    }
+    if (g.insomLog && g.insomLog.length) {
+      info += '<h3>👁️ Đêm qua có ai ghé?</h3>' + g.insomLog.map((r) => row(`Đêm ${r.day}`, r.visited ? 'Có người ghé 👀' : 'Yên tĩnh 😴', r.visited)).join('');
+    }
+    if (g.cult) {
+      info += '<h3>🕯️ Giáo phái của bạn</h3><p class="note">' + g.cult.map((c) => `${esc(c.name)}${c.alive ? '' : ' ☠'}`).join(', ') + '</p>';
+    }
+    if (notes.length > shownNotes && navigator.vibrate) navigator.vibrate([200, 100, 200]);
+    shownNotes = notes.length;
+    $('gSeer').hidden = !info;
+    $('gSeer').innerHTML = info;
 
     $('gRoster').innerHTML = state.players.filter((p) => p.hasRole).map((p) => {
       const showRole = p.role && (p.id !== me.id || g.phase === 'over');
@@ -364,11 +406,15 @@
       const id = b.dataset.cupid;
       cupidSel = cupidSel.includes(id) ? cupidSel.filter((x) => x !== id) : [...cupidSel, id].slice(-2);
       render();
+    } else if ('ghost' in b.dataset) {
+      const letter = ($('ghostIn').value || '').trim();
+      if (!letter) return toast('Nhập 1 chữ cái đã nha', true);
+      sendAct({ letter });
     } else if ('cupidGo' in b.dataset) {
       if (cupidSel.length === 2 && confirm(`Ghép ${nameById(cupidSel[0])} ❤ ${nameById(cupidSel[1])}?`)) sendAct({ pair: cupidSel });
     } else if (b.dataset.target) {
       const t = b.dataset.target;
-      if ((pr.type === 'guard' || pr.type === 'seer' || pr.type === 'hunter') && t !== 'skip'
+      if (['pick', 'seer', 'sorcerer', 'hunter'].includes(pr.type) && t !== 'skip'
         && !confirm(`Chọn ${nameById(t)}?`)) return;
       const data = { target: t };
       if (pr.type === 'hunter' && t === 'skip') data.target = null;
@@ -394,7 +440,7 @@
 
   $('myCardBtn').addEventListener('click', () => {
     const role = byId[state.me.role];
-    $('modalImg').src = `/cards/${role.id}.webp`;
+    $('modalImg').src = cardUrl(role.id);
     $('modalInfo').innerHTML = `<div class="panel g-box"><h2>${esc(role.name)}</h2><span class="chip" style="color:${TEAMS[role.team].color};justify-self:start">${TEAMS[role.team].name}</span><p>${esc(role.desc)}</p>${extrasHtml()}</div>`;
     $('cardModal').hidden = false;
   });

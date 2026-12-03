@@ -1,5 +1,5 @@
 (() => {
-  const { ROLES, TEAMS, byId, emptyCounts, suggest } = window.MaSoi;
+  const { ROLES, GROUPS, TEAMS, byId, emptyCounts, suggest, cardUrl } = window.MaSoi;
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const store = {
@@ -66,7 +66,8 @@
   function loadCounts(code) {
     const saved = store.get('masoi.counts.' + code);
     if (saved && saved.counts) {
-      counts = Object.assign(emptyCounts(), saved.counts);
+      counts = emptyCounts();
+      for (const k in saved.counts) if (k in counts) counts[k] = saved.counts[k]; // bỏ vai cũ không còn dùng
       manual = !!saved.manual;
     } else {
       counts = emptyCounts();
@@ -270,11 +271,8 @@
     const sc = g.secret;
     $('stageSecret').hidden = !reveal || g.phase === 'over';
     if (reveal && sc) {
-      $('stageSecret').innerHTML = `<div><b>Bí mật (chỉ quản trò)</b></div>
-        ${sc.lovers ? `<div>💘 Cặp Đôi: <b>${esc(sc.lovers.join(' ❤ '))}</b>${sc.loversMixed ? ' (khác phe → phe Cặp Đôi)' : ''}</div>` : ''}
-        <div>Sói: ${sc.wolfVotes.length ? esc(sc.wolfVotes.join(', ')) : '—'} ${sc.wolfTarget ? '⇒ cắn <b>' + esc(sc.wolfTarget) + '</b>' : ''}</div>
-        <div>Bảo Vệ: ${esc(sc.guard || '—')} · Tiên Tri soi: ${esc(sc.seer || '—')} · Phù Thủy: ${esc(sc.witch || '—')}</div>
-        <div>Thuốc còn: ${sc.potions.heal ? 'hồi sinh ' : ''}${sc.potions.poison ? 'độc' : ''}${!sc.potions.heal && !sc.potions.poison ? 'hết' : ''} · Phá Hoại ${sc.sabotageUsed ? 'đã' : 'chưa'} đổi phiếu</div>`;
+      $('stageSecret').innerHTML = '<div><b>Bí mật (chỉ quản trò)</b></div>'
+        + sc.lines.map((l) => `<div>${esc(l)}</div>`).join('');
     }
 
     const over = g.phase === 'over';
@@ -324,7 +322,7 @@
   function previewCard(id) {
     const el = document.createElement('div');
     el.className = 'card-preview';
-    el.innerHTML = `<img src="/cards/${id}.webp" alt="${esc(byId[id].name)}">`;
+    el.innerHTML = `<img src="${cardUrl(id)}" alt="${esc(byId[id].name)}">`;
     el.addEventListener('click', () => el.remove());
     document.body.appendChild(el);
   }
@@ -350,7 +348,7 @@
       const publicRole = g && role && (g.phase === 'over' || (!p.alive && g.settings.revealOnDeath));
       const show = assigned && role && (reveal || publicRole);
       const thumb = show
-        ? `<img class="thumb" src="/cards/${role.id}.webp" alt="">`
+        ? `<img class="thumb" src="${cardUrl(role.id)}" alt="">`
         : `<div class="thumb"></div>`;
       let sub;
       if (show) sub = `<span class="role-name" style="color:${TEAMS[role.team].color}">${esc(role.name)}</span>`;
@@ -383,9 +381,10 @@
       const live = state.players.filter((p) => p.role && p.alive);
       let html = `<span>Còn sống: <b>${live.length}</b></span>`;
       if (reveal) {
-        const w = live.filter((p) => byId[p.role].team === 'wolf').length;
-        html += `<span style="color:${TEAMS.wolf.color}">Phe Sói: <b>${w}</b></span>`;
-        html += `<span style="color:${TEAMS.village.color}">Phe Dân: <b>${live.length - w}</b></span>`;
+        for (const [tid, t] of Object.entries(TEAMS)) {
+          const k = live.filter((p) => byId[p.role].team === tid).length;
+          if (k) html += `<span style="color:${t.color}">${esc(t.name)}: <b>${k}</b></span>`;
+        }
       }
       $('aliveSummary').innerHTML = html;
     }
@@ -393,14 +392,14 @@
     $('autoPanel').hidden = !assigned || !!g;
 
     // Bộ vai
-    $('roleList').innerHTML = ROLES.map((r) => {
+    $('roleList').innerHTML = GROUPS.map((gr) => `<li class="role-group">${esc(gr.name)}</li>` + ROLES.filter((r) => r.group === gr.id).map((r) => {
       const c = counts[r.id];
       const team = TEAMS[r.team];
       return `<li class="role${c ? ' active' : ''}">
-        <img src="/cards/${r.id}.webp" alt="${esc(r.name)}" data-role="${r.id}" title="${esc(r.desc)}">
+        <img src="${cardUrl(r.id)}" alt="${esc(r.name)}" data-role="${r.id}" title="${esc(r.desc)}">
         <div>
           <div class="r-name">${esc(r.name)}</div>
-          <div class="r-team" style="color:${team.color}">${team.name}${r.step === 2 ? ' · đi theo cặp' : ''}</div>
+          <div class="r-team" style="color:${team.color}">${team.name}</div>
         </div>
         <div class="stepper">
           <button class="btn icon" data-role="${r.id}" data-delta="-1" ${c <= 0 ? 'disabled' : ''} aria-label="Bớt ${esc(r.name)}">−</button>
@@ -408,7 +407,7 @@
           <button class="btn icon" data-role="${r.id}" data-delta="1" ${r.max && c >= r.max ? 'disabled' : ''} aria-label="Thêm ${esc(r.name)}">+</button>
         </div>
       </li>`;
-    }).join('');
+    }).join('')).join('');
 
     const total = sum(counts);
     const ti = $('totalInfo');

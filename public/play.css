@@ -14,7 +14,7 @@ body { min-height: 100dvh; }
 /* Vào phòng */
 .hero { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; padding-top: 12px; }
 .hero-card {
-  width: 120px; aspect-ratio: 3 / 5; object-fit: cover; border-radius: 12px;
+  width: 120px; height: auto; border-radius: 12px;
   box-shadow: 0 20px 50px rgba(160, 30, 30, .45); transform: rotate(-4deg); margin-bottom: 8px;
 }
 .hero h1 { font-size: 40px; color: var(--gold); }
@@ -66,9 +66,9 @@ body { min-height: 100dvh; }
   backface-visibility: hidden; -webkit-backface-visibility: hidden;
   box-shadow: 0 25px 60px rgba(0, 0, 0, .55);
 }
-.front { transform: rotateY(180deg); background: #111; }
-.front img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.flip.dead .front img { filter: grayscale(.85) brightness(.7); }
+.front { transform: rotateY(180deg); background: none; box-shadow: none; display: grid; place-items: center; }
+.front img { width: 100%; height: 100%; object-fit: contain; display: block; filter: drop-shadow(0 25px 40px rgba(0, 0, 0, .55)); }
+.flip.dead .front img { filter: grayscale(.85) brightness(.7) drop-shadow(0 25px 40px rgba(0, 0, 0, .55)); }
 
 .back {
   background:
@@ -154,3 +154,6 @@ body.day { background: radial-gradient(900px 500px at 50% -10%, rgba(240, 170, 6
 .card-modal[hidden] { display: none; }
 .card-modal-inner { width: min(340px, 100%); display: grid; gap: 12px; max-height: 100%; overflow: auto; }
 .card-modal img { width: 100%; border-radius: 16px; }
+.secret-note { background: #2a1d3a; border: 1px solid #6a4a9a; color: #e8d8ff; padding: 10px 12px; border-radius: 12px; font-weight: 600; margin-bottom: 8px; }
+.ghost-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.ghost-row .field { text-align: center; font-size: 22px; text-transform: uppercase; }

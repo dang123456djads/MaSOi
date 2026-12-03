@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 500" width="300" height="500">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d3b2a"/><stop offset="1" stop-color="#0b1610"/></linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#7fd18f" stop-opacity=".45"/><stop offset="1" stop-color="#7fd18f" stop-opacity="0"/></radialGradient>
+    <radialGradient id="orb" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#e9f3ff"/><stop offset=".45" stop-color="#7ab8ff"/><stop offset="1" stop-color="#3b2a8a"/></radialGradient>
+    <radialGradient id="orbDark" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#d9b8ff"/><stop offset=".5" stop-color="#5a2a9a"/><stop offset="1" stop-color="#12061f"/></radialGradient>
+    <linearGradient id="ribbon" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd18f"/><stop offset="1" stop-color="#0f2418"/></linearGradient>
+  </defs>
+  <rect x="0" y="0" width="300" height="500" rx="22" fill="#0b1610"/>
+  <rect x="8" y="8" width="284" height="484" rx="16" fill="url(#bg)" stroke="#7fd18f" stroke-width="3"/>
+  <rect x="16" y="16" width="268" height="468" rx="11" fill="none" stroke="#7fd18f" stroke-opacity=".35" stroke-width="1.5"/>
+  <path d="M16 46 Q16 16 46 16" fill="none" stroke="#7fd18f" stroke-width="3"/><circle cx="25" cy="25" r="3" fill="#7fd18f"/><path d="M284 46 Q284 16 254 16" fill="none" stroke="#7fd18f" stroke-width="3"/><circle cx="275" cy="25" r="3" fill="#7fd18f"/><path d="M16 454 Q16 484 46 484" fill="none" stroke="#7fd18f" stroke-width="3"/><circle cx="25" cy="475" r="3" fill="#7fd18f"/><path d="M284 454 Q284 484 254 484" fill="none" stroke="#7fd18f" stroke-width="3"/><circle cx="275" cy="475" r="3" fill="#7fd18f"/>
+  <circle cx="33.0" cy="179.1" r="1.8" fill="#fff" opacity="0.52"/><circle cx="109.2" cy="294.9" r="0.9" fill="#fff" opacity="0.33"/><circle cx="189.0" cy="193.3" r="1.5" fill="#fff" opacity="0.69"/><circle cx="151.3" cy="301.2" r="1.9" fill="#fff" opacity="0.21"/><circle cx="265.5" cy="127.2" r="0.8" fill="#fff" opacity="0.31"/><circle cx="205.1" cy="216.6" r="0.8" fill="#fff" opacity="0.40"/><circle cx="106.1" cy="116.0" r="1.3" fill="#fff" opacity="0.44"/><circle cx="205.8" cy="283.8" r="0.9" fill="#fff" opacity="0.48"/><circle cx="192.9" cy="81.4" r="0.9" fill="#fff" opacity="0.52"/><circle cx="158.2" cy="193.8" r="1.6" fill="#fff" opacity="0.21"/><circle cx="174.0" cy="170.6" r="2.0" fill="#fff" opacity="0.62"/><circle cx="138.9" cy="287.6" r="1.1" fill="#fff" opacity="0.36"/><circle cx="156.1" cy="260.0" r="1.8" fill="#fff" opacity="0.55"/><circle cx="275.5" cy="225.7" r="2.0" fill="#fff" opacity="0.52"/><circle cx="228.5" cy="156.9" r="2.1" fill="#fff" opacity="0.62"/><circle cx="106.8" cy="110.3" r="1.2" fill="#fff" opacity="0.40"/><circle cx="173.2" cy="195.2" r="1.6" fill="#fff" opacity="0.66"/><circle cx="137.4" cy="312.8" r="0.7" fill="#fff" opacity="0.69"/><circle cx="130.9" cy="263.0" r="1.7" fill="#fff" opacity="0.43"/><circle cx="150.7" cy="131.5" r="1.8" fill="#fff" opacity="0.45"/><circle cx="140.4" cy="185.4" r="1.5" fill="#fff" opacity="0.44"/><circle cx="220.2" cy="185.9" r="1.9" fill="#fff" opacity="0.28"/>
+  <path d="M30 34 L270 34 L258 52 L270 70 L30 70 L42 52 Z" fill="url(#ribbon)" stroke="#e2f7e5" stroke-opacity=".6" stroke-width="1.5"/>
+  <text x="150" y="62.08" text-anchor="middle" font-family="'Be Vietnam Pro','Segoe UI',Roboto,Arial,sans-serif" font-weight="800" font-size="28" fill="#fff" letter-spacing=".5">DÂN LÀNG</text>
+  <circle cx="150" cy="214" r="128" fill="url(#glow)"/>
+  <g transform="translate(32 96) scale(1.18)">
+    <path d="M30 100 L100 40 L170 100 Z" fill="#7fd18f" stroke="#0f2418" stroke-width="4" stroke-linejoin="round"/>
+    <rect x="46" y="98" width="108" height="78" fill="#e2f7e5" opacity=".9" stroke="#0f2418" stroke-width="4"/>
+    <rect x="88" y="128" width="26" height="48" rx="3" fill="#0f2418"/>
+    <rect x="58" y="112" width="22" height="22" fill="#ffd86b" stroke="#0f2418" stroke-width="3"/>
+    <rect x="124" y="112" width="22" height="22" fill="#ffd86b" stroke="#0f2418" stroke-width="3"/>
+    <rect x="132" y="50" width="14" height="30" fill="#0f2418"/>
+    <path d="M176 60 L176 186 M164 60 L164 80 Q176 92 188 80 L188 60 M176 60 L176 80" stroke="#e2f7e5" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+  <rect x="76.80000000000001" y="338" width="146.39999999999998" height="26" rx="13" fill="#0f2418" stroke="#7fd18f" stroke-width="1.5"/>
+  <text x="150" y="356" text-anchor="middle" font-family="'Be Vietnam Pro','Segoe UI',Roboto,Arial,sans-serif" font-weight="700" font-size="13" fill="#7fd18f">Phe Dân Làng</text>
+  <text x="150" y="394" text-anchor="middle" font-family="'Be Vietnam Pro','Segoe UI',Roboto,Arial,sans-serif" font-size="16" fill="#e2f7e5">Tìm ra sói và vote treo cổ</text>
+  <text x="150" y="416" text-anchor="middle" font-family="'Be Vietnam Pro','Segoe UI',Roboto,Arial,sans-serif" font-size="16" fill="#e2f7e5">chúng.</text>
+</svg>

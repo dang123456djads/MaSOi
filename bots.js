@@ -35,7 +35,7 @@ function bot(name) {
 
     const g = st.game;
     const pr = g && g.prompt;
-    if (!pr) return;
+    if (!pr || pr.type === 'info') return;
     // Sói: đi theo lựa chọn của đồng bọn để cả bầy thống nhất
     let follow = null;
     if (pr.type === 'wolf') {
@@ -50,7 +50,9 @@ function bot(name) {
 
     setTimeout(() => {
       let data;
-      if (pr.type === 'cupid') {
+      if (pr.type === 'ghost') {
+        data = { letter: rand(['A', 'B', 'C', 'Đ', 'H', 'M', 'T']) };
+      } else if (pr.type === 'cupid') {
         const a = rand(pr.options);
         data = { pair: [a, rand(pr.options.filter((id) => id !== a))] };
       } else if (pr.type === 'witch') {

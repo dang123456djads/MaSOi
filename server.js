@@ -120,6 +120,16 @@ function playerView(room, p) {
       .filter((o) => o !== p && o.role && byId[o.role].pack)
       .map((o) => ({ name: o.name, role: byId[o.role].name, alive: o.alive }));
   }
+  if (p.role === 'tay-sai') {
+    extra.wolves = room.players
+      .filter((o) => o.role && byId[o.role].pack)
+      .map((o) => ({ name: o.name, role: byId[o.role].name, alive: o.alive }));
+  }
+  if (p.role === 'hoi-kin') {
+    extra.masons = room.players
+      .filter((o) => o !== p && o.role === 'hoi-kin')
+      .map((o) => ({ name: o.name, alive: o.alive }));
+  }
   return {
     code: room.code,
     phase: room.phase,

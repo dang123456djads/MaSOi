@@ -19,7 +19,8 @@ Sau khi phân vai, bấm **▶ Bắt đầu chơi**. Máy tính trở thành mà
 Mọi hành động làm trên điện thoại:
 - **Đêm:** Ma Sói cùng bỏ phiếu cắn (thấy phiếu của nhau; Trưởng Lão quyết định cuối), Bảo Vệ chọn người bảo vệ (không trùng 2 đêm liền), Tiên Tri soi phe, sau đó Phù Thủy biết ai bị cắn và chọn cứu / đầu độc / bỏ qua.
 - **Ngày:** công bố người chết → thảo luận → cả làng bỏ phiếu treo cổ (hoà phiếu thì không ai chết). Kẻ Phá Hoại được đổi phiếu 1 người, 1 lần/ván.
-- Thợ Săn chết thì được bắn 1 người. Đêm 1 Thần Tình Yêu ghép 2 người thành Cặp Đôi (giữ vai cũ, chết theo nhau; nếu 1 Sói + 1 Dân thì thành phe riêng, thắng khi chỉ còn 2 người đó). Tự xét thắng thua.
+- 27 vai, chia 5 nhóm trên bàn quản trò: Cơ bản, Dân làng mở rộng, Phe Sói mở rộng, Phe thứ ba (Kẻ Chán Đời, Ma Cà Rồng, Giáo Chủ), Vai gây rối (Kẻ Sao Chép, Mục Sư, Hồn Ma). Luật từng vai ghi trên lá bài và trong `public/roles.js`.
+- Máy tự xét thắng thua cho 6 phe: Dân Làng, Ma Sói, Cặp Đôi, Ma Cà Rồng, Giáo Phái, Kẻ Chán Đời.
 - Nút **Bỏ qua bước này** để đi tiếp khi ai đó chậm.
 
 **Giọng đọc:** cần giọng tiếng Việt. Mở trang quản trò bằng **Microsoft Edge** (có giọng HoaiMy/NamMinh), hoặc cài giọng Tiếng Việt trong Cài đặt Windows → Thời gian & ngôn ngữ → Giọng nói. Không có giọng Việt thì app chỉ hiện chữ, không đọc bằng giọng nước ngoài.
@@ -28,7 +29,7 @@ Mọi hành động làm trên điện thoại:
 
 ## Tuỳ chỉnh
 - Vai, phe, mô tả, thứ tự gọi đêm, gợi ý theo số người: `public/roles.js`
-- Ảnh lá bài: `public/cards/<id>.webp`
+- Lá bài: ảnh vẽ `public/cards/<id>.webp` (game dùng bộ này). Bản vector dự phòng `public/cards/<id>.svg` tạo bằng `node tools/make-cards.js`.
 - Đổi cổng: `set PORT=8080` trước khi chạy. Nếu QR ra sai địa chỉ IP, chọn lại ở mục *Địa chỉ mạng* trên trang quản trò, hoặc đặt `PUBLIC_URL`.
 
 ## Chạy trên web (Render, miễn phí)

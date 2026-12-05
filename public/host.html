@@ -89,10 +89,14 @@
     <section class="panel roles-panel">
       <div class="panel-head">
         <h2>Bộ vai</h2>
-        <button id="suggestBtn" class="btn small">Gợi ý tự động</button>
+        <div class="head-btns">
+          <button id="balanceBtn" class="btn small" title="Giữ các vai bạn đã chọn, chỉ chỉnh số Ma Sói và Dân Làng">⚖️ Tự cân bằng</button>
+          <button id="suggestBtn" class="btn small">Gợi ý tự động</button>
+        </div>
       </div>
       <ul id="roleList" class="role-list"></ul>
       <div class="assign-bar">
+        <div id="balanceBox" class="balance"></div>
         <div id="totalInfo" class="total-info"></div>
         <div class="assign-actions">
           <button id="resetBtn" class="btn danger" hidden>Về sảnh</button>
@@ -148,6 +152,7 @@
 
   <script src="/socket.io/socket.io.js"></script>
   <script src="/roles.js"></script>
+  <script src="/fx.js"></script>
   <script src="/host.js"></script>
 </body>
 </html>

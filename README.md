@@ -9,6 +9,8 @@ Nhấp đúp `start.bat` (hoặc `npm install` rồi `npm start`). Trình duyệ
 1. Quản trò mở trang chủ → hiện mã QR + mã phòng 4 số (bấm vào QR để phóng to).
 2. Người chơi quét QR → nhập tên → vào sảnh chờ.
 3. Quản trò chỉnh bộ vai (hoặc bấm **Gợi ý tự động**), tổng số vai phải bằng số người → **Phân vai**.
+   - Mỗi vai có điểm cân bằng (dương giúp phe Làng, âm giúp phe Sói). Thanh **⚖️** dưới bảng vai cho biết bộ vai đang nghiêng về phe nào, kèm gợi ý vai nên thêm/bớt và cảnh báo (thiếu sói, sói quá đông...).
+   - **⚖️ Tự cân bằng** giữ các vai bạn đã chọn, chỉ chỉnh số Ma Sói / Dân Làng cho đủ người và điểm về gần 0. Thừa vai hoặc lệch quá nặng thì nó bỏ/thay bớt vai đặc biệt và báo tên vai đã bỏ.
 4. Mỗi người chạm lá bài trên điện thoại để lật xem vai. Ma Sói thấy đồng bọn.
 5. Quản trò bấm **Hiện vai** để xem bảng vai + thứ tự gọi đêm, **Loại** để đánh dấu người chết, **Phân vai lại** / **Về sảnh** để chơi ván mới.
 

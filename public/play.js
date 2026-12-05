@@ -13,6 +13,7 @@
   let session = code ? store.get('masoi.player.' + code) : null; // { token, name }
   let state = null;
   let revealed = false;
+  let deadSeen = null; // danh sách người chết lần trước (để làm hiệu ứng người vừa chết)
   let lastRound = null;
   let stopped = false; // bị mời ra / mở ở nơi khác
   let gameEnd = null;
@@ -138,9 +139,25 @@
   $('leaveBtn1').addEventListener('click', leave);
   $('leaveBtn2').addEventListener('click', leave);
 
+  let flipTimer = null;
   $('flip').addEventListener('click', () => {
+    const f = $('flip');
     revealed = !revealed;
+    f.classList.remove('revealing', 'hiding', 'deal');
+    clearTimeout(flipTimer);
+    if (!FX.reduced()) {
+      void f.offsetWidth;
+      f.classList.add(revealed ? 'revealing' : 'hiding');
+      flipTimer = setTimeout(() => f.classList.remove('revealing', 'hiding'), revealed ? 1200 : 650);
+    }
     render();
+    if (revealed) {
+      // Bung sáng màu phe đúng lúc lá bài lật qua
+      const role = state && state.me.role && byId[state.me.role];
+      const color = role ? TEAMS[role.team].color : '#e9b65c';
+      setTimeout(() => { FX.burst(f, color, 22); if (navigator.vibrate) navigator.vibrate([20, 40, 60]); }, 560);
+      setTimeout(() => { FX.stagger($('roleInfo'), 110); FX.replay($('roleTeam'), 'fx-pop'); }, 700);
+    }
   });
 
   // ---------- Hiển thị ----------
@@ -172,6 +189,7 @@
     $('deadBadge').hidden = me.alive;
 
     const flip = $('flip');
+    flip.style.setProperty('--team', TEAMS[role.team].color);
     flip.classList.toggle('revealed', revealed);
     flip.classList.toggle('dead', !me.alive);
     flip.setAttribute('aria-label', revealed ? 'Chạm để úp bài' : 'Chạm để xem vai');
@@ -331,6 +349,21 @@
     $('gTitle').textContent = g.announce ? g.announce.title : '';
     $('gLines').innerHTML = (g.announce ? g.announce.lines : []).map((l) => `<li>${esc(l)}</li>`).join('');
 
+    // ---- Hiệu ứng theo diễn biến ----
+    const isNight = g.phase === 'night' || g.phase === 'witch';
+    const sceneKey = g.phase === 'over' ? 'over' : isNight ? `night${g.day}` : g.phase === 'vote' ? `vote${g.day}` : g.phase === 'day' ? `day${g.day}` : null;
+    if (sceneKey && FX.changed('scene', sceneKey, false)) {
+      if (sceneKey.startsWith('night')) FX.phase('night', 'moon', `Đêm ${g.day}`, 'Cả làng đi ngủ…');
+      else if (sceneKey.startsWith('day')) FX.phase('day', '☀️', `Ngày ${g.day}`, 'Trời sáng rồi, dậy thôi!');
+      else if (sceneKey.startsWith('vote')) FX.phase('vote', '⚖️', 'Bỏ phiếu', 'Ai phải ra đảo hôm nay?');
+    }
+    if (FX.changed('announce', g.announce ? g.announce.title + g.announce.lines.join('|') : '', false)) FX.stagger($('gLines'), 160);
+    if (FX.changed('alive', me.alive, true) && !me.alive) {
+      FX.flash();
+      FX.replay($('gDead'), 'fx-shake', 600);
+      if (navigator.vibrate) navigator.vibrate([300, 100, 300]);
+    }
+
     let vh = '';
     if (g.progress) vh = `<p class="note">Đã vote: ${g.progress.done}/${g.progress.total}</p>`;
     if (g.lastVote) {
@@ -348,12 +381,22 @@
       }[g.winner];
       vh = `<div class="winner">${title}</div>
         <p class="note" style="text-align:center">${won ? 'Bạn thắng 🎉' : 'Bạn thua rồi 🥲'}</p>` + vh;
+      if (FX.changed('over', g.winner + state.round, false)) {
+        if (won) { FX.confetti(110); FX.phase('over', '🏆', 'Bạn thắng!', title); }
+        else { FX.phase('vote', '🥲', 'Bạn thua rồi', title); }
+      }
     }
     $('gVotes').innerHTML = vh;
 
     const act = $('gAction');
     if (!(document.activeElement && ['saboSel', 'ghostIn'].includes(document.activeElement.id))) {
       act.innerHTML = actionHtml(g, me);
+      const pr = g.prompt;
+      if (FX.changed('prompt', pr ? `${g.step}|${pr.type}|${pr.title}|${!!pr.done}` : `none${g.phase}`, false)) {
+        FX.replay(act, 'fx-in');
+        const o = act.querySelector('.opts');
+        if (o) FX.stagger(o, 45);
+      }
     }
     act.className = 'panel g-box' + (g.prompt ? '' : ' idle');
     act.hidden = false;
@@ -380,10 +423,13 @@
     $('gSeer').hidden = !info;
     $('gSeer').innerHTML = info;
 
+    const deadNow = state.players.filter((p) => p.hasRole && !p.alive).map((p) => p.id);
+    const newlyDead = deadSeen ? deadNow.filter((id) => !deadSeen.includes(id)) : [];
+    deadSeen = deadNow;
     $('gRoster').innerHTML = state.players.filter((p) => p.hasRole).map((p) => {
       const showRole = p.role && (p.id !== me.id || g.phase === 'over');
       const r = showRole ? byId[p.role] : null;
-      return `<li class="${p.id === me.id ? 'me' : ''}${p.alive ? '' : ' dead'}">${p.alive ? '' : '☠ '}${esc(p.name)}${r ? ` <span class="r">· ${esc(r.name)}</span>` : ''}</li>`;
+      return `<li class="${p.id === me.id ? 'me' : ''}${p.alive ? '' : ' dead'}${newlyDead.includes(p.id) ? ' just-dead' : ''}">${p.alive ? '' : '☠ '}${esc(p.name)}${r ? ` <span class="r">· ${esc(r.name)}</span>` : ''}</li>`;
     }).join('');
     tick();
   }

@@ -1,5 +1,5 @@
 (() => {
-  const { ROLES, GROUPS, TEAMS, byId, emptyCounts, suggest, cardUrl } = window.MaSoi;
+  const { ROLES, GROUPS, TEAMS, byId, emptyCounts, suggest, cardUrl, balance, autoBalance } = window.MaSoi;
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const store = {
@@ -12,6 +12,8 @@
   let state = null;          // dữ liệu phòng từ server
   let session = store.get('masoi.host');  // { code, hostToken }
   let counts = emptyCounts();
+  let deadSeen = null;              // người chết lần trước (hiệu ứng người vừa chết)
+  const knownPlayers = new Set();   // người đã hiện trong danh sách (chỉ người mới mới bật hiệu ứng)
   let manual = false;        // quản trò đã tự chỉnh bộ vai chưa
   let reveal = false;        // hiện vai trên màn hình quản trò
   let bases = [];
@@ -173,6 +175,21 @@
     render();
   });
 
+  $('balanceBtn').addEventListener('click', () => {
+    const n = state ? state.players.length : 0;
+    if (!n) return toast('Chưa có người chơi nào để cân bằng.', true);
+    const next = autoBalance(counts, n);
+    if (!next) return toast(`Các vai đặc biệt đang nhiều hơn ${n} người chơi, bớt bớt vai đi nha.`, true);
+    const dropped = ROLES.filter((r) => r.id !== 'dan-lang' && r.id !== 'ma-soi' && next[r.id] < counts[r.id]).map((r) => r.name);
+    counts = next;
+    manual = true;
+    saveCounts();
+    render();
+    const b = balance(counts);
+    toast((b.level === 'ok' ? 'Đã cân bằng bộ vai ⚖️' : `Đã chỉnh hết mức có thể: ${b.label.toLowerCase()}. Xem gợi ý bên dưới.`)
+      + (dropped.length ? ` Bỏ bớt vì thừa vai: ${dropped.join(', ')}.` : ''));
+  });
+
   $('assignBtn').addEventListener('click', () => {
     if (state.phase === 'assigned' && !confirm('Chia lại vai cho tất cả mọi người?')) return;
     socket.emit('host:assign', { counts }, (res) => {
@@ -250,6 +267,19 @@
     $('stageTitle').textContent = g.announce ? g.announce.title : '';
     $('stageLines').innerHTML = (g.announce ? g.announce.lines : []).map((l) => `<li>${esc(l)}</li>`).join('');
     $('stageNarr').textContent = g.narration ? '🗣 ' + g.narration : '';
+
+    // ---- Hiệu ứng màn hình chung ----
+    const sceneKey = g.phase === 'over' ? 'over' + state.round : isNight ? `night${g.day}` : g.phase === 'vote' ? `vote${g.day}` : g.phase === 'day' ? `day${g.day}` : null;
+    if (sceneKey && FX.changed('scene', sceneKey, false)) {
+      if (sceneKey.startsWith('night')) FX.phase('night', 'moon', `Đêm ${g.day}`, 'Cả làng đi ngủ…');
+      else if (sceneKey.startsWith('day')) FX.phase('day', '☀️', `Ngày ${g.day}`, 'Trời sáng rồi!');
+      else if (sceneKey.startsWith('vote')) FX.phase('vote', '⚖️', 'Bỏ phiếu', 'Ai phải ra đảo hôm nay?');
+      else { FX.phase('over', '🏆', g.announce ? esc(g.announce.title) : 'Hết game', ''); FX.confetti(140); }
+    }
+    if (FX.changed('announce', g.announce ? g.announce.title + g.announce.lines.join('|') : '', false)) {
+      FX.replay($('stageTitle'), 'fx-pop');
+      FX.stagger($('stageLines'), 220);
+    }
     if (!gameEnd) $('stageTimer').textContent = '';
 
     const pg = g.progress;
@@ -262,6 +292,8 @@
     $('stageVotes').hidden = !lv;
     if (lv) {
       const max = Math.max(1, ...lv.tally.map((t) => t.count));
+      const animVotes = FX.changed('votes', lv.day + '|' + lv.list.length, false);
+      $('stageVotes').classList.toggle('grow', animVotes && !FX.reduced());
       $('stageVotes').innerHTML = (lv.tally.length
         ? lv.tally.map((t) => `<div class="vrow"><b>${esc(t.name)}</b><div class="vbar" style="width:${(t.count / max) * 100}%"></div><span>${t.count}</span></div>`).join('')
         : '<div class="muted">Không ai vote ai 😶</div>')
@@ -285,9 +317,11 @@
     else if (tts && !viVoice()) {
       hint.hidden = false;
       hint.textContent = '⚠ Trình duyệt này không có giọng tiếng Việt nên đang tắt đọc to. Hãy mở trang quản trò bằng Microsoft Edge (có giọng HoaiMy/NamMinh), hoặc cài: Cài đặt Windows → Thời gian & ngôn ngữ → Giọng nói → Thêm giọng → Tiếng Việt.';
-    } else {
+    } else if (viVoice()) {
       hint.hidden = false;
       hint.textContent = `Giọng đọc: ${viVoice().name}`;
+    } else {
+      hint.hidden = true; // đã tắt đọc to và máy không có giọng Việt
     }
   }
 
@@ -328,6 +362,33 @@
   }
 
   // ---------- Hiển thị ----------
+  // Thanh cân bằng: điểm < 0 nghiêng về Sói (trái), > 0 nghiêng về Làng (phải)
+  function renderBalance() {
+    const b = balance(counts);
+    const box = $('balanceBox');
+    if (b.level === 'empty') { box.innerHTML = ''; return; }
+    const pos = Math.max(0, Math.min(100, 50 + b.score * 2.5)); // ±20 điểm = mép thanh
+    let tip = '';
+    if (b.level !== 'ok') {
+      // Gợi ý: vai đang kéo lệch nhiều nhất, và vai có thể thêm để kéo lại
+      const lean = Math.sign(b.score);
+      const heavy = ROLES.filter((r) => counts[r.id] && Math.sign(r.power) === lean && r.group !== 'basic')
+        .sort((x, y) => Math.abs(y.power) - Math.abs(x.power)).slice(0, 3);
+      const fix = ROLES.filter((r) => !counts[r.id] && Math.sign(r.power) === -lean && Math.abs(r.power) <= Math.abs(b.score) + 3 && r.id !== 'dan-lang')
+        .sort((x, y) => Math.abs(y.power) - Math.abs(x.power)).slice(0, 3);
+      tip = '<p class="bal-tip">'
+        + (heavy.length ? `Bớt: ${heavy.map((r) => `${esc(r.name)} (${r.power > 0 ? '+' : ''}${r.power})`).join(', ')}` : '')
+        + (heavy.length && fix.length ? ' · ' : '')
+        + (fix.length ? `hoặc thêm: ${fix.map((r) => `${esc(r.name)} (${r.power > 0 ? '+' : ''}${r.power})`).join(', ')}` : '')
+        + '. Hoặc bấm ⚖️ Tự cân bằng.</p>';
+    }
+    box.innerHTML = `<div class="bal-head"><b class="bal-${b.level}">⚖️ ${esc(b.label)}</b><span class="muted">điểm ${b.score > 0 ? '+' : ''}${b.score}</span></div>
+      <div class="bal-bar"><span class="bal-zone"></span><i style="left:${pos}%"></i></div>
+      <div class="bal-ends"><span>🐺 Sói</span><span>Làng 🏡</span></div>
+      ${tip}
+      ${b.warn.map((w) => `<p class="bal-warn">⚠️ ${esc(w)}</p>`).join('')}`;
+  }
+
   function render() {
     if (!state) return;
     const n = state.players.length;
@@ -343,6 +404,12 @@
     $('revealLabel').textContent = reveal ? 'Ẩn vai' : 'Hiện vai';
 
     // Người chơi
+    const deadNow = state.players.filter((p) => p.role && !p.alive).map((p) => p.id);
+    const newlyDead = deadSeen && g ? deadNow.filter((id) => !deadSeen.includes(id)) : [];
+    deadSeen = deadNow;
+    const newPlayers = state.players.filter((p) => !knownPlayers.has(p.id)).map((p) => p.id);
+    state.players.forEach((p) => knownPlayers.add(p.id));
+    const dealt = FX.changed('dealt', assigned ? 'r' + state.round : '', true) && assigned;
     $('playerList').innerHTML = state.players.map((p, i) => {
       const role = p.role && byId[p.role];
       const publicRole = g && role && (g.phase === 'over' || (!p.alive && g.settings.revealOnDeath));
@@ -362,7 +429,8 @@
       const deadBtn = assigned && role && !g
         ? `<button class="btn small" data-act="dead" data-id="${p.id}">${p.alive ? 'Loại' : 'Hồi sinh'}</button>`
         : '';
-      return `<li class="player${p.alive ? '' : ' dead'}">
+      const cls = (newPlayers.includes(p.id) ? ' new' : '') + (newlyDead.includes(p.id) ? ' just-dead' : '') + (dealt ? ' dealt' : '');
+      return `<li class="player${p.alive ? '' : ' dead'}${cls}" style="--i:${i}">
         <span class="idx">${i + 1}</span>
         ${thumb}
         <div class="info">
@@ -399,7 +467,7 @@
         <img src="${cardUrl(r.id)}" alt="${esc(r.name)}" data-role="${r.id}" title="${esc(r.desc)}">
         <div>
           <div class="r-name">${esc(r.name)}</div>
-          <div class="r-team" style="color:${team.color}">${team.name}</div>
+          <div class="r-team"><span style="color:${team.color}">${team.name}</span> <span class="pw ${r.power > 0 ? 'pos' : r.power < 0 ? 'neg' : ''}" title="Điểm cân bằng">${r.power > 0 ? '+' : ''}${r.power}</span></div>
         </div>
         <div class="stepper">
           <button class="btn icon" data-role="${r.id}" data-delta="-1" ${c <= 0 ? 'disabled' : ''} aria-label="Bớt ${esc(r.name)}">−</button>
@@ -410,6 +478,7 @@
     }).join('')).join('');
 
     const total = sum(counts);
+    renderBalance();
     const ti = $('totalInfo');
     if (n === 0) {
       ti.textContent = `Đã chọn ${total} vai · chưa có người chơi`;

@@ -90,3 +90,95 @@ input.field {
   font-size: 17px;
 }
 input.field:focus { border-color: var(--gold-2); box-shadow: 0 0 0 3px rgba(233, 182, 92, .15); }
+
+/* ================= Hiệu ứng (fx.js) ================= */
+.fx-burst { position: fixed; z-index: 60; width: 0; height: 0; pointer-events: none; }
+.fx-burst .fx-ring {
+  position: absolute; left: -60px; top: -60px; width: 120px; height: 120px; border-radius: 50%;
+  border: 3px solid var(--c); box-shadow: 0 0 30px var(--c), inset 0 0 30px var(--c);
+  animation: fxRing .9s ease-out forwards;
+}
+.fx-burst b {
+  position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 50%;
+  background: radial-gradient(circle, #fff, var(--c) 60%, transparent 70%);
+  box-shadow: 0 0 12px var(--c);
+  animation: fxSpark 1s cubic-bezier(.15, .7, .3, 1) var(--d) forwards; opacity: 0;
+}
+@keyframes fxRing { from { transform: scale(.2); opacity: 1; } to { transform: scale(3.4); opacity: 0; } }
+@keyframes fxSpark {
+  0% { transform: translate(0, 0) scale(var(--s)); opacity: 1; }
+  100% { transform: translate(var(--x), var(--y)) scale(0); opacity: 0; }
+}
+
+.fx-confetti { position: fixed; inset: 0; z-index: 70; pointer-events: none; overflow: hidden; }
+.fx-confetti i { position: absolute; top: -20px; border-radius: 2px; opacity: .95; animation: fxFall linear forwards; }
+@keyframes fxFall {
+  to { transform: translate(var(--dx), 110vh) rotate(var(--r)); opacity: .9; }
+}
+
+.fx-phase {
+  position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; cursor: pointer;
+  animation: fxPhaseBg 2.6s ease forwards; overflow: hidden;
+}
+.fx-phase.night { background: radial-gradient(circle at 50% 40%, rgba(40, 60, 140, .96), rgba(4, 6, 18, .99) 70%); }
+.fx-phase.day { background: radial-gradient(circle at 50% 70%, rgba(255, 190, 90, .96), rgba(120, 50, 20, .97) 75%); }
+.fx-phase.vote { background: radial-gradient(circle at 50% 50%, rgba(150, 40, 40, .95), rgba(20, 6, 10, .98) 70%); }
+.fx-phase.over { background: radial-gradient(circle at 50% 45%, rgba(233, 182, 92, .8), rgba(18, 10, 6, .95) 70%); }
+.fx-phase s {
+  position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #fff;
+  box-shadow: 0 0 6px #fff; animation: fxTwinkle 1.2s ease-in-out infinite alternate;
+}
+@keyframes fxTwinkle { from { opacity: .1; } to { opacity: 1; } }
+.fx-phase-box { text-align: center; color: #fff; animation: fxPhaseIn 2.6s cubic-bezier(.2, .8, .2, 1) forwards; }
+.fx-phase-icon { font-size: clamp(70px, 18vw, 140px); line-height: 1; filter: drop-shadow(0 0 30px rgba(255, 255, 255, .5)); }
+.fx-phase.day .fx-phase-icon { animation: fxSun 2.3s ease-out forwards; }
+.fx-phase-title { font-family: var(--display); font-size: clamp(34px, 9vw, 72px); margin-top: 10px; text-shadow: 0 4px 30px rgba(0, 0, 0, .6); }
+.fx-phase-sub { font-size: clamp(15px, 3.6vw, 22px); opacity: .85; margin-top: 6px; }
+@keyframes fxPhaseBg { 0% { opacity: 0; } 12%, 78% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+@keyframes fxPhaseIn {
+  0% { transform: scale(.6); opacity: 0; letter-spacing: .3em; }
+  20% { transform: scale(1.04); opacity: 1; letter-spacing: .02em; }
+  30%, 78% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(1.15); opacity: 0; }
+}
+@keyframes fxSun { from { transform: translateY(80px) scale(.7); } 40% { transform: translateY(0) scale(1) rotate(25deg); } }
+
+.fx-flash { position: fixed; inset: 0; z-index: 75; pointer-events: none; animation: fxFlash 1s ease-out forwards; }
+@keyframes fxFlash { 0% { opacity: 0; } 15% { opacity: 1; } 100% { opacity: 0; } }
+
+.fx-in { animation: fxIn .45s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes fxIn { from { opacity: 0; transform: translateY(12px) scale(.97); } }
+.fx-shake { animation: fxShake .5s ease; }
+@keyframes fxShake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+.fx-pop { animation: fxPop .45s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes fxPop { from { transform: scale(.6); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+/* Mặt trăng cho màn chuyển sang đêm */
+.fx-phase-icon { position: relative; display: inline-block; }
+.fx-moon {
+  position: relative; width: clamp(130px, 34vw, 230px); aspect-ratio: 1; border-radius: 50%; margin: 0 auto;
+  background: radial-gradient(circle at 36% 34%, #fffbe8 0%, #f6e7b4 38%, #e2c27c 70%, #b8955a 100%);
+  box-shadow: 0 0 40px 10px rgba(255, 236, 170, .55), 0 0 120px 40px rgba(170, 190, 255, .35), inset -18px -14px 40px rgba(120, 90, 40, .45);
+  animation: fxMoonRise 2.6s cubic-bezier(.2, .8, .2, 1) forwards;
+}
+.fx-moon i { position: absolute; border-radius: 50%; background: radial-gradient(circle at 40% 40%, rgba(150, 120, 70, .45), rgba(190, 160, 100, .25)); box-shadow: inset 2px 2px 4px rgba(100, 75, 35, .4); }
+.fx-moon .c1 { width: 22%; height: 22%; left: 52%; top: 22%; }
+.fx-moon .c2 { width: 14%; height: 14%; left: 26%; top: 54%; }
+.fx-moon .c3 { width: 10%; height: 10%; left: 62%; top: 62%; }
+.fx-moon .c4 { width: 8%; height: 8%; left: 36%; top: 26%; }
+@keyframes fxMoonRise {
+  0% { transform: translateY(120px) scale(.7); opacity: 0; }
+  45% { transform: translateY(0) scale(1); opacity: 1; }
+  100% { transform: translateY(-6px) scale(1.03); }
+}
+.fx-cloud {
+  position: absolute; height: 34px; border-radius: 40px; background: rgba(70, 85, 140, .8);
+  filter: blur(2px); box-shadow: 30px -14px 0 4px rgba(70, 85, 140, .8), 70px 0 0 0 rgba(70, 85, 140, .8);
+}
+.fx-cloud.a { width: 120px; left: -90px; top: 62%; animation: fxCloud 2.6s linear forwards; }
+.fx-cloud.b { width: 90px; right: -60px; top: 20%; animation: fxCloud 2.6s linear reverse forwards; opacity: .8; }
+@keyframes fxCloud { from { transform: translateX(-40px); } to { transform: translateX(60px); } }

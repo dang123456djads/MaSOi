@@ -117,6 +117,135 @@
   const byId = {};
   ROLES.forEach((r) => { byId[r.id] = r; });
 
+  // ---------- Cân bằng ----------
+  // Điểm sức mạnh mỗi vai: dương = giúp phe Làng, âm = giúp phe Sói/phe thứ ba.
+  // Tổng điểm bộ vai gần 0 là cân. Dân Làng +1 nên làng càng đông càng cần thêm sói.
+  const POWER = {
+    'ma-soi': -6, 'dan-lang': 1, 'tien-tri': 7, 'bao-ve': 3, 'phu-thuy': 4, 'tho-san': 3,
+    'than-tinh-yeu': -3, 'thi-truong': 2, 'gia-lang': 3, 'hoang-tu': 3, 'tien-tri-tap-su': 4,
+    'hoi-kin': 2, 'lao-mat-ngu': 2, 'ke-ngoc': 2,
+    'soi-truong-lao': -7, 'soi-con': -8, 'phap-su': -5, 'tay-sai': -5, 'ke-pha-hoai': -3,
+    'bi-nguyen': -3, 'nguoi-lai': -2,
+    'chan-doi': -2, 'ma-ca-rong': -7, 'giao-chu': -5,
+    'sao-chep': -2, 'muc-su': 3, 'hon-ma': 2,
+  };
+  ROLES.forEach((r) => { r.power = POWER[r.id] || 0; });
+
+  // Số sói biết cắn tối thiểu cho từng số người, và giới hạn phe Sói
+  const minPack = (total) => Math.max(1, Math.floor(total / 6));
+  const tooManyWolves = (wolfSide, total) => wolfSide * 3 > total + (total >= 8 ? 1 : 0);
+
+  // Chấm điểm bộ vai, trả về điểm, mức lệch và các cảnh báo
+  function balance(counts) {
+    let score = 0, total = 0, pack = 0, wolfSide = 0, third = 0;
+    const has = (id) => (counts[id] || 0) > 0;
+    for (const r of ROLES) {
+      const c = counts[r.id] || 0;
+      if (!c) continue;
+      total += c;
+      score += r.power * c;
+      if (r.pack) pack += c;
+      if (r.team === 'wolf') wolfSide += c;
+      if (!['village', 'wolf'].includes(r.team)) third += c;
+    }
+    const warn = [];
+    if (total === 0) return { score: 0, total, level: 'empty', label: 'Chưa chọn vai', warn };
+    if (pack === 0) warn.push('Không có con sói nào biết cắn: phe Sói không thể thắng.');
+    if (pack > 0 && wolfSide * 2 >= total) warn.push('Phe Sói chiếm từ nửa làng trở lên: sói thắng ngay từ đầu.');
+    else if (pack > 0 && tooManyWolves(wolfSide, total)) warn.push('Phe Sói quá đông so với làng.');
+    if (pack > 0 && pack < minPack(total)) warn.push(`Ít sói quá: ${total} người nên có ít nhất ${minPack(total)} con sói biết cắn.`);
+    if (third > 1 && total < 12) warn.push('Dưới 12 người mà có nhiều vai phe thứ ba: dễ loạn và kết thúc sớm.');
+    if (counts['hoi-kin'] === 1) warn.push('Hội Kín cần ít nhất 2 người mới có tác dụng.');
+    if (has('tien-tri-tap-su') && !has('tien-tri')) warn.push('Có Tiên Tri Tập Sự mà không có Tiên Tri: Tập Sự sẽ lên thay ngay từ đêm đầu.');
+    if (has('phap-su') && !has('tien-tri') && !has('tien-tri-tap-su')) warn.push('Có Pháp Sư mà không có Tiên Tri để tìm.');
+    if (has('tay-sai') && pack === 0) warn.push('Tay Sai không có bầy sói nào để giúp.');
+    if (has('bi-nguyen') && pack === 0) warn.push('Người Bị Nguyền chỉ hóa sói khi có sói cắn.');
+    const a = Math.abs(score);
+    const side = score > 0 ? 'Làng' : 'Sói';
+    let level, label;
+    if (a <= 3) { level = 'ok'; label = 'Cân bằng'; }
+    else if (a <= 7) { level = 'mild'; label = `Hơi lợi cho phe ${side}`; }
+    else { level = 'bad'; label = `Lệch nhiều về phe ${side}`; }
+    return { score, total, pack, level, label, warn };
+  }
+
+  // Tự cân bằng: giữ nguyên các vai đặc biệt quản trò đã chọn,
+  // chỉ đổi số Dân Làng / Ma Sói cho đủ người và điểm gần 0 nhất.
+  function autoBalance(counts, n) {
+    const c = Object.assign(emptyCounts(), counts);
+    const sumAll = () => ROLES.reduce((t, r) => t + (c[r.id] || 0), 0);
+    let d = n - sumAll();
+    if (d > 0) c['dan-lang'] += d;
+    while (d < 0 && c['dan-lang'] > 0) { c['dan-lang']--; d++; }
+    const packOf = () => ROLES.filter((r) => r.pack).reduce((t, r) => t + c[r.id], 0);
+    // Vẫn thừa vai: bỏ bớt vai sao cho điểm về gần 0 nhất (ưu tiên giữ vai cơ bản và đủ sói)
+    while (d < 0) {
+      let best = null, bestScore = Infinity;
+      for (const r of ROLES) {
+        if (!c[r.id] || (r.pack && packOf() <= minPack(n))) continue;
+        c[r.id]--;
+        const sc = Math.abs(balance(c).score) + (r.group === 'basic' ? 100 : 0);
+        c[r.id]++;
+        if (sc < bestScore) { bestScore = sc; best = r.id; }
+      }
+      if (!best) return null;
+      c[best]--; d++;
+    }
+    const wolfSideOf = () => ROLES.filter((r) => r.team === 'wolf').reduce((t, r) => t + c[r.id], 0);
+    // Đảm bảo đủ sói tối thiểu trước
+    while (packOf() < minPack(n) && c['dan-lang'] > 0 && !tooManyWolves(wolfSideOf() + 1, n)) { c['dan-lang']--; c['ma-soi']++; }
+    // Không còn Dân Làng để đổi mà vẫn chưa có sói: thay 1 vai khác bằng Ma Sói
+    if (packOf() === 0) {
+      let best = null, bestScore = Infinity;
+      for (const r of ROLES) {
+        if (!c[r.id] || r.pack) continue;
+        c[r.id]--; c['ma-soi']++;
+        const sc = Math.abs(balance(c).score) + (r.group === 'basic' ? 100 : 0);
+        c[r.id]++; c['ma-soi']--;
+        if (sc < bestScore) { bestScore = sc; best = r.id; }
+      }
+      if (!best) return null;
+      c[best]--; c['ma-soi']++;
+    }
+    for (let i = 0; i < 40; i++) {
+      const cur = Math.abs(balance(c).score);
+      if (cur <= 3) break; // đã cân
+      let best = null;
+      if (c['dan-lang'] > 0 && !tooManyWolves(wolfSideOf() + 1, n)) { // thêm 1 sói
+        c['dan-lang']--; c['ma-soi']++;
+        if (Math.abs(balance(c).score) < cur) best = 'up';
+        c['dan-lang']++; c['ma-soi']--;
+      }
+      if (!best && c['ma-soi'] > 0 && packOf() > minPack(n)) { // bớt 1 sói
+        c['ma-soi']--; c['dan-lang']++;
+        if (Math.abs(balance(c).score) < cur) best = 'down';
+        c['ma-soi']++; c['dan-lang']--;
+      }
+      if (best === 'up') { c['dan-lang']--; c['ma-soi']++; }
+      else if (best === 'down') { c['ma-soi']--; c['dan-lang']++; }
+      else break;
+    }
+    // Vẫn lệch nhiều: thay vai đặc biệt bên nặng bằng Dân Làng hoặc Ma Sói (chọn cách cân nhất)
+    for (let i = 0; i < 10 && balance(c).level === 'bad'; i++) {
+      const lean = Math.sign(balance(c).score);
+      let best = null, bestScore = Math.abs(balance(c).score);
+      for (const r of ROLES) {
+        if (!c[r.id] || r.group === 'basic' || Math.sign(r.power) !== lean) continue;
+        if (r.pack && packOf() <= minPack(n)) continue;
+        for (const to of ['dan-lang', 'ma-soi']) {
+          if (to === 'ma-soi' && tooManyWolves(wolfSideOf() + (r.team === 'wolf' ? 0 : 1), n)) continue;
+          c[r.id]--; c[to]++;
+          const sc = Math.abs(balance(c).score);
+          c[r.id]++; c[to]--;
+          if (sc < bestScore) { bestScore = sc; best = [r.id, to]; }
+        }
+      }
+      if (!best) break;
+      c[best[0]]--; c[best[1]]++;
+    }
+    return c;
+  }
+
   function emptyCounts() {
     const c = {};
     ROLES.forEach((r) => { c[r.id] = 0; });
@@ -146,13 +275,13 @@
     let used = 0;
     for (const k in c) used += c[k];
     c['dan-lang'] = Math.max(0, n - used);
-    return c;
+    return autoBalance(c, n) || c;
   }
 
   // Thẻ ảnh vẽ (.webp). Thẻ vector cũ vẫn còn ở /cards/<id>.svg (tools/make-cards.js)
   const cardUrl = (id) => `/cards/${id}.webp`;
 
-  const api = { TEAMS, ROLES, GROUPS, byId, emptyCounts, suggest, cardUrl };
+  const api = { TEAMS, ROLES, GROUPS, byId, emptyCounts, suggest, cardUrl, balance, autoBalance };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.MaSoi = api;
 })(typeof self !== 'undefined' ? self : this);

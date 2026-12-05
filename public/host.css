@@ -60,7 +60,16 @@
 .player {
   display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 12px;
   background: rgba(18,14,25,.6); border: 1px solid var(--line);
-  animation: pop .25s ease-out;
+}
+.player.new { animation: pop .35s ease-out; }
+.player.dealt .thumb { animation: dealThumb .6s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i) * 70ms); }
+@keyframes dealThumb { from { transform: translateY(-30px) rotateY(180deg) scale(.6); opacity: 0; } }
+.player.just-dead { animation: hostDie 1.4s ease; }
+@keyframes hostDie {
+  0% { background: rgba(217, 68, 60, .55); border-color: var(--red); transform: scale(1.03); }
+  15%, 45% { transform: translateX(-6px); }
+  30%, 60% { transform: translateX(6px); }
+  100% { transform: none; }
 }
 @keyframes pop { from { transform: scale(.96); opacity: 0; } }
 .player .idx { width: 22px; text-align: right; color: var(--muted); font-size: 13px; flex: none; }
@@ -161,3 +170,40 @@ body.in-game .grid { grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr);
 .stage-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
 .voice-hint { font-size: 13px; margin: 0; }
 .player .vote-mark { font-size: 12px; color: var(--green); font-weight: 600; }
+
+/* Cân bằng bộ vai */
+.head-btns { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.role .pw { font-size: 11px; font-weight: 700; padding: 0 5px; border-radius: 6px; background: rgba(255,255,255,.06); color: var(--muted); }
+.role .pw.pos { color: #8fd69a; }
+.role .pw.neg { color: #ff9b8f; }
+.balance:empty { display: none; }
+.balance { display: grid; gap: 6px; }
+.bal-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 14px; }
+.bal-ok { color: var(--green); }
+.bal-mild { color: #f0c060; }
+.bal-bad { color: #ff9b8f; }
+.bal-bar { position: relative; height: 10px; border-radius: 999px; background: linear-gradient(90deg, #a8353a, #3a2a35 40%, #3a2a35 60%, #3f8f55); }
+.bal-zone { position: absolute; left: 42.5%; width: 15%; top: -2px; bottom: -2px; border: 1px dashed rgba(255,255,255,.35); border-radius: 6px; }
+.bal-bar i { position: absolute; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: #f3e6c8; box-shadow: 0 0 0 3px rgba(0,0,0,.4); transition: left .25s; }
+.bal-ends { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+.bal-tip { margin: 0; font-size: 13px; color: #e8dcc0; }
+.bal-warn { margin: 0; font-size: 13px; color: #ffb4ae; }
+.bal-head .muted { color: var(--muted); font-size: 12px; }
+
+/* Khi bảng vai trải hết chiều ngang thì QR không dính, tránh che bảng vai */
+@media (max-width: 1150px) { .qr-panel { position: static; } }
+
+/* Hiệu ứng màn hình chung */
+.stage-votes.grow .vbar { animation: growBar .9s cubic-bezier(.2, .8, .2, 1) both; transform-origin: left; }
+.stage-votes.grow .vrow:nth-child(2) .vbar { animation-delay: .12s; }
+.stage-votes.grow .vrow:nth-child(3) .vbar { animation-delay: .24s; }
+.stage-votes.grow .vrow:nth-child(n+4) .vbar { animation-delay: .36s; }
+@keyframes growBar { from { transform: scaleX(0); } }
+.stage.night::after, .stage.witch::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background-image: radial-gradient(1.5px 1.5px at 12% 20%, #fff, transparent), radial-gradient(1.5px 1.5px at 38% 12%, #fff, transparent),
+    radial-gradient(1px 1px at 62% 28%, #fff, transparent), radial-gradient(1.5px 1.5px at 84% 16%, #fff, transparent),
+    radial-gradient(1px 1px at 72% 8%, #fff, transparent), radial-gradient(1px 1px at 24% 34%, #fff, transparent);
+  animation: fxTwinkle 2.4s ease-in-out infinite alternate; opacity: .6;
+}
+.stage-timer.low { animation: pulse 1s infinite; }
